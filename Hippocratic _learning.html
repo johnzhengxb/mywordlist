@@ -1,0 +1,6927 @@
+
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <!-- Start: Style Part -->
+  <style class="Pagination">
+   html, body {
+        overflow-y:scroll !important; /* Keep vertical scrolling bar*/
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    div.pagination-controls {
+        width: 100% !important;
+        font-size: 1 rem !important;
+        position: fixed;
+        bottom: 50px;
+        left: 0;
+        padding-right: 30px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        z-index: 1000; /* Keeps it above other elements */
+     }
+
+   #prev-btn, #next-btn {
+        width: 25%;
+        height: 60px;
+        border-radius: 8px;
+        background-color: darkgreen;
+   }
+
+   #page-indicator {
+        display: inline-block;
+        padding-left: 10%;
+        text-align:center;
+        margin-left: auto;
+        margin-right: auto;
+   }
+
+   #next-btn {
+        margin-left: auto; /* 下一页按钮靠右对齐*/
+   }
+
+   .page-item {
+        display: none;  /* Hide all items by default */
+    }
+
+   .page-item.active {
+        display: block; /* Only show items belonging to the active page */
+        height: 100% !important;
+    }
+  </style>
+  <style class="Heading">
+   h1 {
+          width: 100% !important;
+          max-height: fit-content  !important;
+          padding: 2rem !important;
+          margin-bottom: 12px !important;
+          margin-top: 36px !important;
+          font-size: 3rem  !important;
+          background-color: darkgreen;
+          border-radius: 8px;
+        }
+  </style>
+  <style class="collapse-Expand">
+   details {
+            border: 1px solid #dcdfe6;
+            border-radius: 8px;
+            padding: 10px !important;
+            background: #012344;
+            margin-top:24px !important;
+        }
+
+        summary {
+            font-size:1rem !important;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            margin-left:12px !important;
+        }
+  </style>
+  <style class="audio-player">
+   .audio-card {
+                    display: flex;
+                    align-items: center;
+                    gap: 1px;
+                    margin-bottom: 12px;
+                    margin-top: 12px;
+                    padding: 1px 1px;
+                    border-radius: 12px;
+                    max-width: 100%;
+            }
+
+        .custom-play-btn {
+                height: 60px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 8px 8px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+  </style>
+  <!-- End Style Part -->
+  <!-- Start Script Part -->
+  <script class="Pagination">
+   document.addEventListener('DOMContentLoaded', () => {
+        const items = document.querySelectorAll('.page-item');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const pageIndicator = document.getElementById('page-indicator');
+
+        let currentPage = 1;
+        const itemsPerPage = 1; // Change this to how many items you want per page
+        const totalPages = Math.ceil(items.length / itemsPerPage);
+
+        function showPage(page) {
+
+        if(page>totalPages){page=1};// 循环
+        currentPage = page;
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+
+        items.forEach((item, index) => {
+        if (index >= start && index < end) {
+                item.classList.add('active');
+                item.getElementsByTagName("audio")[0].play();
+        } else {
+                item.classList.remove('active');
+        }
+        });
+
+        // Update indicator and button states
+        pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
+        prevBtn.disabled = currentPage === 1;
+        // nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+        }
+
+        prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) showPage(currentPage - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+        showPage(currentPage + 1);
+        });
+
+        // Initialize first page view
+        showPage(1);
+
+        });
+  </script>
+  <script class="hotkeys">
+   // Add HotKeys;
+        function AddHotKeys() {
+                document.addEventListener('keydown', function(event) {
+                // Check if Ctrl (or Cmd on Mac) and the 's' key are pressed
+                if (event.key === 'ArrowRight') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.getElementById('next-btn').click(); // Trigger the button click
+                }
+                if (event.key === 'ArrowLeft') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.getElementById('prev-btn').click(); // Trigger the button click
+                }
+                if (event.key === ' ') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.querySelector("div.main-container.page-item.active").getElementsByClassName("custom-play-btn")[0].click();
+                }
+                });
+                console.log ("hotkey assigned")
+        }
+
+        document.addEventListener('DOMContentLoaded', AddHotKeys())
+  </script>
+  <script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.textContent = '⏸ Pause';
+          } else {
+            audio.pause();
+            btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          btn.textContent = '▶ Play';
+        });
+      });
+    });
+  </script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js">
+  </script>
+  <script class="autocontrol">
+   $(document).ready(function() {
+    // When the HTML document has finished loading,
+    // set the opacity of all <h1> elements with class "hword" to 1 (fully visible).
+    $("h1.hword").css("opacity", "1");
+
+    // Set the opacity of all <em> elements to 1 (fully visible).
+    $("em").css("opacity", "1");
+
+    // Add a click event handler to every <h1 class="hword"> element.
+    $("h1.hword").click(function() {
+
+    // Make the clicked <h1> fully visible.
+    $(this).css("opacity", "1");
+
+    // Starting from the clicked <h1>, find its parent elements
+    // until reaching elements with class "outer-container",
+    // then find <em> elements inside those containers
+    // and make them fully visible.
+    $(this)
+        .parents(".outer-container")
+        .find("em")
+        .css("opacity", "1");
+    });
+
+
+    // Find every <div class="example_sentences">.
+    // For each one, go to its parent element and hide
+    // any <div class="on-web"> inside that parent.
+    $("div.example_sentences")
+        .parent()
+        .find("div.on-web")
+        .hide();
+
+    // Similarly, hide any <div class="in-sentences">
+    // inside the parent of each example_sentences element.
+    $("div.example_sentences")
+        .parent()
+        .find("div.in-sentences")
+        .hide();
+
+    // Add a double-click event handler to every
+    // <div class="example_sentences"> element.
+    $("div.example_sentences").dblclick(function() {
+
+        // When the example sentences are double-clicked,
+        // toggle the visibility of <div class="on-web">
+        // inside the same parent element.
+        //
+        // "toggle()" means:
+        //   visible -> hidden
+        //   hidden  -> visible
+        $(this)
+            .parent()
+            .find("div.on-web")
+            .toggle();
+
+        // Also toggle the visibility of <div class="in-sentences">
+        // inside the same parent element.
+        $(this)
+            .parent()
+            .find("div.in-sentences")
+            .toggle();
+        });
+  </script>
+  <!-- End: Script Part -->
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=0.8" name="viewport"/>
+  <title>
+   Hippocratic Definition &amp; Meaning - Merriam-Webster
+  </title>
+  <link href="https://www.merriam-webster.com/dictionary/Hippocratic" rel="canonical"/>
+  <link href="/opensearch/dictionary.xml" rel="search" title="Merriam-Webster Dictionary" type="application/opensearchdescription+xml"/>
+  <link href="/favicon.svg" rel="icon"/>
+  <link color="#305f7a" href="/safari-pinned-tab.svg" rel="mask-icon"/>
+  <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="144x144"/>
+  <link href="/site.webmanifest" rel="manifest"/>
+  <link href="https://merriam-webster.com/assets/mw/dist/compiled/css/style-dsp-redesign-definitions.1f89efcf6947f2d77ef5.css" media="screen" rel="stylesheet"/>
+  <link as="style" href="https://merriam-webster.com/assets/mw/dist/compiled/css/style-dsp-redesign-definitions-defer.ad5d4ce4a1782dba8842.css" onload="this.onload=null;this.rel='stylesheet'" rel="preload"/>
+  <style type="text/css">
+   .abl {display:none!important;}
+  </style>
+ </head>
+ <body class="no-touch definitions-page dictionary-lookup">
+  <div class="main-container page-item">
+   <div class="left-content col-lg-7 col-xl-8" id="left-content">
+    <span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+    </span>
+    <div class="row entry-header">
+     <div class="col-12">
+      <h1 class="hword">
+       Hippocratic
+      </h1>
+      <br/>
+     </div>
+    </div>
+    <div class="row entry-attr">
+     <div class="col">
+      <span class="fl">
+       <a class="important-blue-link" href="">
+        adjective
+       </a>
+      </span>
+      <span class="prs">
+       <span class="first-slash">
+        \
+       </span>
+       <span class="pr">
+        ˌhi-pə-ˈkra-tik
+       </span>
+       <span class="last-slash">
+        \
+       </span>
+      </span>
+      <div class="audio-card">
+       <button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+       <audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/h/hippoc05.mp3">
+       </audio>
+      </div>
+     </div>
+    </div>
+    <details>
+     <summary>
+      Click for Explanations
+     </summary>
+     <div class="DictionaryEntries">
+      <div id="dictionary-entry-1">
+       <div class="row vg-header">
+        <div class="col">
+         <h2 class="">
+          Definition of
+          <em>
+           Hippocratic
+          </em>
+         </h2>
+         <p class="entryNumbers">
+         </p>
+        </div>
+       </div>
+       <div class="vg">
+        <div class="sb no-sn">
+         <span class="sb-0">
+          <div class="sense no-subnum">
+           <span class="dt">
+            <span class="dtText">
+             <strong class="mw_t_bc">
+              :
+             </strong>
+             of or relating to
+             <a class="mw_t_a_link" href="/dictionary/Hippocrates">
+              Hippocrates
+             </a>
+             or to the school of medicine that took his name
+            </span>
+           </span>
+          </div>
+         </span>
+        </div>
+       </div>
+      </div>
+      <body>
+       <div class="main main--10rAd" data-role="content-main">
+        <div class="ant-row-flex ant-row-flex-space-around">
+         <div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+          <div class="word--C9UPa">
+           <div>
+            <div class="" style="position:relative">
+             <h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of Hippocratic">
+              Online Etymolgy for Hippocratic
+              <!-- -->
+              <!-- -->
+              (adj.)
+             </h2>
+             <section class="word__defination--2q7ZH">
+              <p>
+               1610s, from Medieval Latin
+               <span class="foreign notranslate">
+                Hippocraticus
+               </span>
+               , "pertaining to
+               <span class="foreign notranslate">
+                Hippocrates
+               </span>
+               " (c. 460-377 B.C.E.), the famous ancient Greek physician and "father of medicine."
+               <span class="foreign notranslate">
+                Hippocratic Oath
+               </span>
+               is attested from 1747; it is in the spirit of Hippocrates but was not written by him. The
+               <span class="foreign notranslate">
+                Hippocratic face
+               </span>
+               (1713) is the expression immediately before death or in extreme exhaustion, and is so called from his vivid description of it. The name is literally "one superior in horses;" from
+               <span class="foreign notranslate">
+                hippos
+               </span>
+               "horse" (from PIE root
+               <a class="crossreference notranslate" href="/word/*ekwo-" title="Etymology, meaning and definition of *ekwo- ">
+                *ekwo-
+               </a>
+               "horse") +
+               <span class="foreign notranslate">
+                kratia
+               </span>
+               "rule" (see
+               <a class="crossreference notranslate" href="/word/-cracy" title="Etymology, meaning and definition of -cracy ">
+                -cracy
+               </a>
+               ).
+              </p>
+             </section>
+             <div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+              <a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1610s">
+               1610s
+              </a>
+             </div>
+            </div>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </body>
+      <span id="anchor-seporator">
+      </span>
+      <div class="widget firstknown-list" id="first-known-anchor">
+       <h2>
+        First Known Use of
+        <em>
+         Hippocratic
+        </em>
+       </h2>
+       <p class="ety-sl" data-entry-id="1">
+        1617, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+       </p>
+      </div>
+      <div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+      </div>
+      <div class="widget learn_more">
+      </div>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+     </div>
+    </details>
+   </div>
+  </div>
+ </body>
+ <div class="pagination-controls col-lg-7 col-xl-8 left-content">
+  <button id="prev-btn" type="button">
+   ◀ Previous
+  </button>
+  <span id="page-indicator">
+   Page 1 of 3
+  </span>
+  <button id="next-btn" type="button">
+   Next ▶
+  </button>
+ </div>
+
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="b-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Hippocrates
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+       biographical name
+      </span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        hi-ˈpä-krə-ˌtēz
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/bix/bixhip04.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Hippocrates
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<em class="mw_t_it">
+              circa
+             </em>
+             460–
+             <em class="mw_t_it">
+              circa
+             </em>
+             377
+             <span class="mw_t_sc">
+              b.c.
+             </span>
+<em class="mw_t_it">
+              father of medicine
+             </em>
+             Greek physician
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       systole
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈsi-stə-(ˌ)lē
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/systol01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           systole
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt hasSdSense">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a rhythmically recurrent contraction
+            </span>
+</span>
+<span class="sdsense">
+<span class="sd">
+             especially
+            </span>
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             the contraction of the heart by which the blood is forced out of the chambers and into the
+             <a class="mw_t_d_link" href="/dictionary/aorta">
+              aorta
+             </a>
+             and
+             <a class="mw_t_d_link" href="/dictionary/pulmonary artery">
+              pulmonary artery
+             </a>
+<span class="dx-jump">
+              — compare
+              <a class="mw_t_dxt" href="/dictionary/diastole">
+<span class="text-uppercase">
+                diastole
+               </span>
+</a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of systolic">
+              systolic
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               "pertaining to or marked by systole," 1690s, from Modern Latin
+               <span class="foreign notranslate">
+                systolicus
+               </span>
+               , from Greek
+               <span class="foreign notranslate">
+                systol
+               </span>
+<span class="foreign notranslate">
+                ē
+               </span>
+               "a drawing together, contraction" (see
+               <a class="crossreference notranslate" href="/word/systole" title="Etymology, meaning and definition of systole ">
+                systole
+               </a>
+               ).
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1690s">
+               1690s
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         systole
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         systolic
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          si-​ˈstä-​lik
+         </span>
+<a class="play-pron" data-dir="s" data-file="systol02" data-lang="en_us" data-title="How to pronounce systole (audio)" href="/dictionary/systole?pronunciation&amp;lang=en_us&amp;dir=s&amp;file=systol02" title="How to pronounce systole (audio)">
+<img alt="How to pronounce systole (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+</span>
+<span class="last-slash">
+         \
+        </span>
+<span class="fl">
+         adjective
+        </span>
+</div>
+</div>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         systole
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="7937599">
+<span class="t has-aq">
+          The researchers found that during
+          <em>
+           systole
+          </em>
+          , people tended to perceive fearful faces more intensely.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            Quanta Magazine
+           </em>
+           , 6 July 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7863083">
+<span class="t has-aq">
+          Instead, the participants responded more fearfully to all the shapes that were presented at
+          <em>
+           systole
+          </em>
+          .
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            Quanta Magazine
+           </em>
+           , 6 July 2020
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         systole
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1565, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         systole
+        </em>
+</h2>
+<p class="et">
+        Greek
+        <em class="mw_t_it">
+         systolē
+        </em>
+        , from
+        <em class="mw_t_it">
+         systellein
+        </em>
+        to contract, from
+        <em class="mw_t_it">
+         syn-
+        </em>
+        +
+        <em class="mw_t_it">
+         stellein
+        </em>
+        to send
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       diastole
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        dī-ˈa-stə-(ˌ)lē
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/d/diasto01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           diastole
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt hasSdSense">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a rhythmically recurrent expansion
+            </span>
+</span>
+<span class="sdsense">
+<span class="sd">
+             especially
+            </span>
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             the relaxation and dilation of the chambers of the heart and especially the ventricles during which they fill with blood
+             <span class="dx-jump">
+              — compare
+              <a class="mw_t_dxt" href="/dictionary/systole">
+<span class="text-uppercase">
+                systole
+               </span>
+</a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         diastole
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         diastolic
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          ˌdī-​ə-​ˈstä-​lik
+         </span>
+<a class="play-pron" data-dir="d" data-file="diasto02" data-lang="en_us" data-title="How to pronounce diastole (audio)" href="/dictionary/diastole?pronunciation&amp;lang=en_us&amp;dir=d&amp;file=diasto02" title="How to pronounce diastole (audio)">
+<img alt="How to pronounce diastole (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+</span>
+<span class="last-slash">
+         \
+        </span>
+<span class="fl">
+         adjective
+        </span>
+</div>
+</div>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         diastole
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="1854792">
+<span class="t has-aq">
+          For us this was
+          <em>
+           diastole
+          </em>
+          ; the condition of the heart when it's fully dilated with blood just before it's ejected with a heart contraction to the body.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jennifer Nalewicki,
+           <em>
+            Smithsonian
+           </em>
+           , 21 July 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="1775548">
+<span class="t has-aq">
+          For us this was
+          <em>
+           diastole
+          </em>
+          ; the condition of the heart when it's fully dilated with blood just before it's ejected with a heart contraction to the body.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jennifer Nalewicki,
+           <em>
+            Smithsonian
+           </em>
+           , 21 July 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="1673065">
+<span class="t has-aq">
+          For us this was
+          <em>
+           diastole
+          </em>
+          ; the condition of the heart when it's fully dilated with blood just before it's ejected with a heart contraction to the body.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jennifer Nalewicki,
+           <em>
+            Smithsonian
+           </em>
+           , 21 July 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="1538573">
+<span class="t has-aq">
+          For us this was
+          <em>
+           diastole
+          </em>
+          ; the condition of the heart when it's fully dilated with blood just before it's ejected with a heart contraction to the body.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jennifer Nalewicki,
+           <em>
+            Smithsonian
+           </em>
+           , 21 July 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="1467007">
+<span class="t has-aq">
+          For us this was
+          <em>
+           diastole
+          </em>
+          ; the condition of the heart when it's fully dilated with blood just before it's ejected with a heart contraction to the body.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jennifer Nalewicki,
+           <em>
+            Smithsonian
+           </em>
+           , 21 July 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="1389163">
+<span class="t has-aq">
+          For us this was
+          <em>
+           diastole
+          </em>
+          ; the condition of the heart when it's fully dilated with blood just before it's ejected with a heart contraction to the body.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jennifer Nalewicki,
+           <em>
+            Smithsonian
+           </em>
+           , 21 July 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="1061288">
+<span class="t has-aq">
+          For us this was
+          <em>
+           diastole
+          </em>
+</span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jennifer Nalewicki,
+           <em>
+            Smithsonian
+           </em>
+           , 21 July 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="589698">
+<span class="t has-aq">
+          For us this was
+          <em>
+           diastole
+          </em>
+          ; the condition of the heart when it's fully dilated with blood just before it's ejected with a heart contraction to the body.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jennifer Nalewicki,
+           <em>
+            Smithsonian
+           </em>
+           , 22 July 2017
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         diastole
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        circa 1578, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         diastole
+        </em>
+</h2>
+<p class="et">
+        Greek
+        <em class="mw_t_it">
+         diastolē
+        </em>
+        dilatation, from
+        <em class="mw_t_it">
+         diastellein
+        </em>
+        to expand, from
+        <em class="mw_t_it">
+         dia-
+        </em>
+        +
+        <em class="mw_t_it">
+         stellein
+        </em>
+        to prepare, send
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       labile
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈlā-ˌbī(-ə)l
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        -bəl
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/l/labile01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           labile
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             readily or continually undergoing chemical, physical, or biological change or breakdown
+             <strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/unstable">
+<span class="text-uppercase">
+               unstable
+              </span>
+</a>
+</span>
+<span class="ex-sent first-child t no-aq sents">
+             a
+             <span class="mw_t_wi">
+              labile
+             </span>
+             mineral
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             readily open to change
+            </span>
+<span class="ex-sent first-child t has-aq sents">
+             has so
+             <span class="mw_t_wi">
+              labile
+             </span>
+             a face that some of her scenes … rock with emotion
+            </span>
+<span class="ex-sent aq has-aq sents">
+<span class="aq">
+<span class="auth">
+               — Manny Farber
+              </span>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of labile">
+              labile
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               mid-15c., "prone to lapse," from Latin
+               <span class="foreign notranslate">
+                labilis
+               </span>
+               , from
+               <span class="foreign notranslate">
+                labi
+               </span>
+               "to slip" (see
+               <a class="crossreference notranslate" href="/word/lapse#etymonline_v_2066" title="Etymology, meaning and definition of lapse ">
+                lapse
+               </a>
+               (n.)). Hence, in chemistry, "prone to undergo displacement" (c. 1600).
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:mid-15c.">
+               mid-15c.
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         labile
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         lability
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          lā-​ˈbi-​lə-​tē
+         </span>
+<a class="play-pron" data-dir="l" data-file="labile02" data-lang="en_us" data-title="How to pronounce labile (audio)" href="/dictionary/labile?pronunciation&amp;lang=en_us&amp;dir=l&amp;file=labile02" title="How to pronounce labile (audio)">
+<img alt="How to pronounce labile (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+</span>
+<span class="last-slash">
+         \
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget little_gems little-gems-module-anchor-1" id="note-1-anchor">
+<h2>
+        Did you know?
+       </h2>
+<p>
+        We are confident that you won't slip up or err in learning
+        <em>
+         labile,
+        </em>
+        despite its etymology. The word was borrowed into English from French and can be traced back (by way of Middle French
+        <em>
+         labile,
+        </em>
+        meaning "prone to err") to the Latin verb
+        <em>
+         labi,
+        </em>
+        meaning "to slip or fall." Indeed, the first sense of
+        <em>
+         labile
+        </em>
+        in English was "prone to slip, err, or lapse," but that usage is now obsolete. Other
+        <em>
+         labi
+        </em>
+        descendants in English include
+        <em>
+         collapse,
+        </em>
+<em>
+         elapse,
+        </em>
+<em>
+         prolapse,
+        </em>
+        and simply
+        <em>
+         lapse.
+        </em>
+</p>
+</div>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         labile
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="6999790">
+<span class="t has-aq">
+          Arias, an exciting and emotionally
+          <em>
+           labile
+          </em>
+          actor, makes Anna a jittery creature, like a woman in the constant throes of a low-grade fever.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Alexis Soloski,
+           <em>
+            New York Times
+           </em>
+           , 18 Feb. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="4920917">
+<span class="t has-aq">
+          Indeed people who suffer from
+          <em>
+           labile
+          </em>
+          epilepsy, end-stage emphysema, or exquisite peanut allergies requiring immediate EpiPen availability should not be left to suffer the tragic dilemma of Alec Smith.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Letter Writers,
+           <em>
+            Twin Cities
+           </em>
+           , 9 June 2019
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="1369565">
+<span class="t has-aq">
+          But cancers are both heterogeneous and
+          <em>
+           labile
+          </em>
+          ; elsewhere in a tumour, and later in a tumour’s progression, things may look different.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            The Economist
+           </em>
+           , 16 Sep. 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="1110934">
+<span class="t has-aq">
+          But cancers are both heterogeneous and
+          <em>
+           labile
+          </em>
+</span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            The Economist
+           </em>
+           , 16 Sep. 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="47578">
+<span class="t has-aq">
+          Yes, both Mr. Spector and Ms. Hall are dynamic, intelligent and emotionally
+          <em>
+           labile
+          </em>
+          .
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Alexis Soloski,
+           <em>
+            New York Times
+           </em>
+           , 25 May 2017
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         labile
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1603, in the meaning defined at
+        <a href="#h1">
+         sense 1
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         labile
+        </em>
+</h2>
+<p class="et">
+        French, from Middle French, prone to err, from Late Latin
+        <em class="mw_t_it">
+         labilis
+        </em>
+        , from Latin
+        <em class="mw_t_it">
+         labi
+        </em>
+        to slip  — more at
+        <a class="mw_t_mat" href="/dictionary/sleep#etymology">
+         sleep
+        </a>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name ga-track-hom" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       refractory
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ri-ˈfrak-t(ə-)rē
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/r/refrac10.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           refractory
+          </em>
+</h2>
+<p class="entryNumbers">
+          (Entry 1 of 2)
+         </p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             resisting control or authority
+             <strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/stubborn">
+<span class="text-uppercase">
+               stubborn
+              </span>
+</a>
+             ,
+             <a class="mw_t_sx" href="/dictionary/unmanageable">
+<span class="text-uppercase">
+               unmanageable
+              </span>
+</a>
+</span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num has-let">
+<span class="sb-0">
+<div class="sense has-sn">
+<span class="sn sense-2 a">
+<span class="num">
+             2
+            </span>
+<span class="letter">
+             a
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             resistant to treatment or cure
+            </span>
+<span class="ex-sent first-child t no-aq sents">
+             a
+             <span class="mw_t_wi">
+              refractory
+             </span>
+             lesion
+            </span>
+</span>
+</div>
+</span>
+<span class="sb-1">
+<div class="sense has-sn">
+<span class="sn sense-b">
+<span class="letter">
+             b
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             unresponsive to stimulus
+            </span>
+</span>
+</div>
+</span>
+<span class="sb-2">
+<div class="sense has-sn">
+<span class="sn sense-c">
+<span class="letter">
+             c
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/immune">
+<span class="text-uppercase">
+               immune
+              </span>
+</a>
+             ,
+             <a class="mw_t_sx" href="/dictionary/insusceptible">
+<span class="text-uppercase">
+               insusceptible
+              </span>
+</a>
+</span>
+<span class="ex-sent first-child t no-aq sents">
+             after recovery they were
+             <span class="mw_t_wi">
+              refractory
+             </span>
+             to infection
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-3">
+<span class="num">
+             3
+            </span>
+</span>
+<span class="dt hasSdSense">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             difficult to fuse, corrode, or draw out
+            </span>
+</span>
+<span class="sdsense">
+<span class="sd">
+             especially
+            </span>
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             capable of enduring high temperature
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of refractory">
+              refractory
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               "stubborn, obstinate, perverse, resisting, unyielding," 1610s (earlier
+               <span class="foreign notranslate">
+                refractorious
+               </span>
+               , 1550s,
+               <span class="foreign notranslate">
+                refractary
+               </span>
+               , c. 1600), from Latin
+               <span class="foreign notranslate">
+                refractarius
+               </span>
+               "obstinate, stubborn," from past participle stem of
+               <span class="foreign notranslate">
+                refringere
+               </span>
+               "to break up" (see
+               <a class="crossreference notranslate" href="/word/refraction" title="Etymology, meaning and definition of refraction ">
+                refraction
+               </a>
+               ). The notion is said to be "breaking back" all attempts to enforce obedience. The English spelling was corrupted on analogy of adjectives in
+               <a class="crossreference notranslate" href="/word/-ory" title="Etymology, meaning and definition of -ory ">
+                -ory
+               </a>
+               . Related:
+               <span class="foreign notranslate">
+                Refractorily
+               </span>
+               ;
+               <span class="foreign notranslate">
+                refractoriness
+               </span>
+               .
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1610s">
+               1610s
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span class="anchor-name anchor-spacer ga-track-hom" data-hom="2" href="#" id="h2-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<p class="hword">
+         refractory
+        </p>
+<span class="fl">
+<a class="important-blue-link" href="">
+          noun
+         </a>
+</span>
+</div>
+</div>
+<div class="row headword-row">
+<div class="col">
+<span class="vg-ins">
+<span class="il plural">
+          plural
+         </span>
+<span class="if">
+          refractories
+         </span>
+</span>
+</div>
+</div>
+<div id="dictionary-entry-2">
+<div class="row vg-header">
+<div class="col">
+<p class="hword2">
+          Definition of
+          <em>
+           refractory
+          </em>
+          (Entry 2 of 2)
+         </p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt hasSdSense">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a refractory person or thing
+            </span>
+</span>
+<span class="sdsense">
+<span class="sd">
+             especially
+            </span>
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a heat-resisting ceramic material
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         refractory
+        </em>
+</h2>
+<p class="function-label">
+        Adjective
+       </p>
+<div class="uro">
+<span class="ure">
+         refractorily
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          ri-​ˈfrak-​t(ə-​)rə-​lē
+         </span>
+<a class="play-pron" data-dir="r" data-file="refrac11" data-lang="en_us" data-title="How to pronounce refractory (audio)" href="/dictionary/refractory?pronunciation&amp;lang=en_us&amp;dir=r&amp;file=refrac11" title="How to pronounce refractory (audio)">
+<img alt="How to pronounce refractory (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+<span class="pun">
+          ;
+         </span>
+<span class="mw">
+          ˌrē-​ˌfrak-​ˈtȯr-​ə-​lē
+         </span>
+<span class="addPunct">
+          ,
+         </span>
+<span class="mw">
+          ri-​
+         </span>
+</span>
+<span class="last-slash">
+         \
+        </span>
+<span class="fl">
+         adverb
+        </span>
+</div>
+<div class="uro">
+<span class="ure">
+         refractoriness
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          ri-​ˈfrak-​t(ə-​)rē-​nəs
+         </span>
+<a class="play-pron" data-dir="r" data-file="refrac12" data-lang="en_us" data-title="How to pronounce refractory (audio)" href="/dictionary/refractory?pronunciation&amp;lang=en_us&amp;dir=r&amp;file=refrac12" title="How to pronounce refractory (audio)">
+<img alt="How to pronounce refractory (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+</span>
+<span class="last-slash">
+         \
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget synonyms_list thesaurus-synonyms-module-anchor" id="synonyms-anchor">
+<h2>
+        Synonyms &amp; Antonyms for
+        <em>
+         refractory
+        </em>
+</h2>
+<p class="function-label">
+        Synonyms: Adjective
+       </p>
+<ul class="mw-list">
+<li>
+<a class="" href="/dictionary/balky">
+          balky
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/contrary">
+          contrary
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/contumacious">
+          contumacious
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/defiant">
+          defiant
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/disobedient">
+          disobedient
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/froward">
+          froward
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/incompliant">
+          incompliant
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/insubordinate">
+          insubordinate
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/intractable">
+          intractable
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/obstreperous">
+          obstreperous
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/rebel">
+          rebel
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/rebellious">
+          rebellious
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/recalcitrant">
+          recalcitrant
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/recusant">
+          recusant
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/restive">
+          restive
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/ungovernable">
+          ungovernable
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/unruly">
+          unruly
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/untoward">
+          untoward
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/wayward">
+          wayward
+         </a>
+         ,
+        </li>
+<li>
+<a class="syn-last" href="/dictionary/willful">
+          willful
+         </a>
+</li>
+<li>
+<span class="wvrs">
+          (
+          <span class="wvl">
+           or
+          </span>
+<span class="wva">
+<a href="/dictionary/wilful">
+            wilful
+           </a>
+</span>
+          )
+         </span>
+</li>
+</ul>
+<p class="function-label">
+        Antonyms: Adjective
+       </p>
+<ul class="mw-list">
+<li>
+<a class="" href="/dictionary/amenable">
+          amenable
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/biddable">
+          biddable
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/compliant">
+          compliant
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/conformable">
+          conformable
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/docile">
+          docile
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/obedient">
+          obedient
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/ruly">
+          ruly
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/submissive">
+          submissive
+         </a>
+         ,
+        </li>
+<li>
+<a class="syn-last" href="/dictionary/tractable">
+          tractable
+         </a>
+</li>
+</ul>
+</div>
+<div class="widget syns_discussion syns-module-anchor" id="synonym-discussion-anchor">
+<h2>
+        Choose the Right Synonym for
+        <em>
+         refractory
+        </em>
+</h2>
+<p class="function-label">
+        Adjective
+       </p>
+<p class="syn">
+<a class="mw_t_sc" href="/dictionary/unruly">
+         unruly
+        </a>
+        ,
+        <a class="mw_t_sc" href="/dictionary/ungovernable">
+         ungovernable
+        </a>
+        ,
+        <a class="mw_t_sc" href="/dictionary/intractable">
+         intractable
+        </a>
+        ,
+        <a class="mw_t_sc" href="/dictionary/refractory">
+         refractory
+        </a>
+        ,
+        <a class="mw_t_sc" href="/dictionary/recalcitrant">
+         recalcitrant
+        </a>
+        ,
+        <a class="mw_t_sc" href="/dictionary/willful">
+         willful
+        </a>
+        ,
+        <a class="mw_t_sc" href="/dictionary/headstrong">
+         headstrong
+        </a>
+        mean not submissive to government or control.
+        <a class="mw_t_sc" href="/dictionary/unruly">
+         unruly
+        </a>
+        implies lack of discipline or incapacity for discipline and often connotes waywardness or turbulence of behavior.
+        <span class="ex-sent first-child t no-aq sents">
+<span class="mw_t_sp">
+<em class="mw_t_it">
+           unruly
+          </em>
+          children
+         </span>
+</span>
+<a class="mw_t_sc" href="/dictionary/ungovernable">
+         ungovernable
+        </a>
+        implies either an escape from control or guidance or a state of being unsubdued and incapable of controlling oneself or being controlled by others.
+        <span class="ex-sent first-child t no-aq sents">
+<span class="mw_t_sp">
+<em class="mw_t_it">
+           ungovernable
+          </em>
+          rage
+         </span>
+</span>
+<a class="mw_t_sc" href="/dictionary/intractable">
+         intractable
+        </a>
+        suggests stubborn resistance to guidance or control.
+        <span class="ex-sent first-child t no-aq sents">
+<span class="mw_t_sp">
+<em class="mw_t_it">
+           intractable
+          </em>
+          opponents of the hazardous-waste dump
+         </span>
+</span>
+<a class="mw_t_sc" href="/dictionary/refractory">
+         refractory
+        </a>
+        stresses resistance to attempts to manage or to mold.
+        <span class="ex-sent first-child t no-aq sents">
+         special schools for
+         <em class="mw_t_it">
+          refractory
+         </em>
+         children
+        </span>
+<a class="mw_t_sc" href="/dictionary/recalcitrant">
+         recalcitrant
+        </a>
+        suggests determined resistance to or defiance of authority.
+        <span class="ex-sent first-child t no-aq sents">
+         acts of sabotage by a
+         <em class="mw_t_it">
+          recalcitrant
+         </em>
+         populace
+        </span>
+<a class="mw_t_sc" href="/dictionary/willful">
+         willful
+        </a>
+        implies an obstinate determination to have one's own way.
+        <span class="ex-sent first-child t no-aq sents">
+         a
+         <em class="mw_t_it">
+          willful
+         </em>
+         disregard for the rights of others
+        </span>
+<a class="mw_t_sc" href="/dictionary/headstrong">
+         headstrong
+        </a>
+        suggests self-will impatient of restraint, advice, or suggestion.
+        <span class="ex-sent first-child t no-aq sents">
+         a
+         <em class="mw_t_it">
+          headstrong
+         </em>
+         young cavalry officer
+        </span>
+</p>
+</div>
+<div class="widget little_gems little-gems-module-anchor-1" id="note-1-anchor">
+<h2>
+        Did you know?
+       </h2>
+<p class="function-label">
+        Adjective
+       </p>
+<p>
+<em>
+         Refractory
+        </em>
+        is from the Latin word
+        <em>
+         refractarius.
+        </em>
+        During the 17th century, it was sometimes spelled as
+        <em>
+         refractary,
+        </em>
+        but that spelling, though more in keeping with its Latin parent, had fallen out of use by the century's end.
+        <em>
+         Refractarius,
+        </em>
+        like
+        <em>
+         refractory,
+        </em>
+        is the result of a slight variation in spelling. It stems from the Latin verb
+        <em>
+         refragari,
+        </em>
+        meaning "to oppose."
+       </p>
+</div>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         refractory
+        </em>
+        in a Sentence
+       </h2>
+<div class="in-sentences">
+<span class="ex-header function-label">
+         Adjective
+        </span>
+<span class="ex-sent first-child t no-aq sents">
+<span class="mw_t_sp">
+<em class="mw_t_it">
+           refractory
+          </em>
+          players will be ejected from the game
+         </span>
+</span>
+<span class="ex-sent first-child t no-aq sents">
+         believing that rules are only for other people, he's been
+         <em class="mw_t_it">
+          refractory
+         </em>
+         virtually his entire life
+        </span>
+</div>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web: Adjective
+        </span>
+<span class="ex-sent sents" data-example-id="11545312">
+<span class="t has-aq">
+          At an outpatient clinic, Tawfik treats rare and
+          <em>
+           refractory
+          </em>
+          types of pain usually associated with surgery or injury, such as chronic neuropathic pain and complex regional pain syndrome.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Troy Farah,
+           <em>
+            Scientific American
+           </em>
+           , 30 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11545311">
+<span class="t has-aq">
+          There have been some positive developments for Bristol Myers Squibb as well, including the EU approval for Abecma - the First Anti-BCMA CAR T Cell Therapy - for relapsed and
+          <em>
+           refractory
+          </em>
+          multiple myeloma.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Trefis Team,
+           <em>
+            Forbes
+           </em>
+           , 28 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11545313">
+<span class="t has-aq">
+          Many less attractive traits are also recorded: Charles could be uncommunicative and dilatory, evasive and mendacious,
+          <em>
+           refractory
+          </em>
+          , vindictive, obstinate, even outright wicked, though self-delusive about the motives of others.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           R.j.w. Evans,
+           <em>
+            The New York Review of Books
+           </em>
+           , 11 June 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11437409">
+<span class="t has-aq">
+          Cinematographer Yves Bélanger was having a fair amount of fun with fish-eye lenses,
+          <em>
+           refractory
+          </em>
+          visual effects, and askew angles.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Roxana Hadadi,
+           <em>
+            Vulture
+           </em>
+           , 15 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11437408">
+<span class="t has-aq">
+          Many less attractive traits are also recorded: Charles could be uncommunicative and dilatory, evasive and mendacious,
+          <em>
+           refractory
+          </em>
+          , vindictive, obstinate, even outright wicked, though self-delusive about the motives of others.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           R.j.w. Evans,
+           <em>
+            The New York Review of Books
+           </em>
+           , 11 June 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="10589840">
+<span class="t has-aq">
+          The 9% rise can primarily be attributed to the announcement of positive interim data from a phase one study for patients with relapsed or
+          <em>
+           refractory
+          </em>
+          B-cell lymphoma.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Trefis Team,
+           <em>
+            Forbes
+           </em>
+           , 30 Mar. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="9937650">
+<span class="t has-aq">
+          Global biotech Oncopeptides won approval for Pepaxto, its drug to treat adults with relapsed or
+          <em>
+           refractory
+          </em>
+          multiple myeloma.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            BostonGlobe.com
+           </em>
+           , 31 Mar. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="9085925">
+<span class="t has-aq">
+          He has also been profiled as a mostly hardline, conservative figure – even more
+          <em>
+           refractory
+          </em>
+          than his father – with especially tight ties to the Iranian Revolutionary Guard Corps (IRGC).
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Hollie Mckay,
+           <em>
+            Fox News
+           </em>
+           , 8 Dec. 2020
+          </span>
+</span>
+</span>
+<span class="ex-header function-label">
+         Recent Examples on the Web: Noun
+        </span>
+<span class="ex-sent sents" data-example-id="6106792">
+<span class="t has-aq">
+          Our systematic approach to research enabled the first-ever treatment (siltuximab) and discovery of a treatment for patients who are siltuximab-
+          <em>
+           refractory
+          </em>
+          , like me.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           K.n.c.,
+           <em>
+            The Economist
+           </em>
+           , 27 Nov. 2019
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="5969390">
+<span class="t has-aq">
+          Almost a third endure
+          <em>
+           refractory
+          </em>
+          epilepsy, meaning typical pharmaceutical drugs have little effect in reducing the instances or frequency of seizures.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Robert Iddiols,
+           <em>
+            CNN
+           </em>
+           , 28 Sep. 2019
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         refractory
+        </em>
+</h2>
+<p class="function-label">
+        Adjective
+       </p>
+<p class="ety-sl" data-entry-id="1">
+        1606, in the meaning defined at
+        <a href="#h1">
+         sense 1
+        </a>
+</p>
+<p class="function-label">
+        Noun
+       </p>
+<p class="ety-sl" data-entry-id="2">
+        1627, in the meaning defined
+        <a href="#h2">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         refractory
+        </em>
+</h2>
+<p class="function-label">
+        Adjective
+       </p>
+<p class="et">
+        alteration of
+        <em class="mw_t_it">
+         refractary
+        </em>
+        , from Latin
+        <em class="mw_t_it">
+         refractarius
+        </em>
+        , irregular from
+        <em class="mw_t_it">
+         refragari
+        </em>
+        to oppose, from
+        <em class="mw_t_it">
+         re-
+        </em>
+        +
+        <em class="mw_t_it">
+         -fragari
+        </em>
+        (as in
+        <em class="mw_t_it">
+         suffragari
+        </em>
+        to support with one's vote)
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       sphygmomanometer
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˌsfig-mō-mə-ˈnä-mə-tər
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/sphygm02.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           sphygmomanometer
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             an instrument for measuring blood pressure and especially arterial blood pressure
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of sphygmomanometer">
+              sphygmomanometer
+              <!-- -->
+<!-- -->
+              (n.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               "instrument to measure the tension of blood in an artery," 1882, coined c. 1881 in German by Austrian physician Karl Samuel Ritter von Basch, from
+               <a class="crossreference notranslate" href="/word/sphygmo-" title="Etymology, meaning and definition of sphygmo- ">
+                sphygmo-
+               </a>
+               "pulse" +
+               <a class="crossreference notranslate" href="/word/manometer" title="Etymology, meaning and definition of manometer ">
+                manometer
+               </a>
+               .
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1882">
+               1882
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         sphygmomanometer
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         sphygmomanometry
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          ˌsfig-​mō-​mə-​ˈnä-​mə-​trē
+         </span>
+<a class="play-pron" data-dir="s" data-file="sphygm03" data-lang="en_us" data-title="How to pronounce sphygmomanometer (audio)" href="/dictionary/sphygmomanometer?pronunciation&amp;lang=en_us&amp;dir=s&amp;file=sphygm03" title="How to pronounce sphygmomanometer (audio)">
+<img alt="How to pronounce sphygmomanometer (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+</span>
+<span class="last-slash">
+         \
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         sphygmomanometer
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="379702">
+<span class="t has-aq">
+          The gold-standard method was the old-school auscultatory method, which involves the arm-squeezing
+          <em>
+           sphygmomanometer
+          </em>
+          and a clinician listening for thumps with a stethoscope.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Beth Mole,
+           <em>
+            Ars Technica
+           </em>
+           , 9 June 2017
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         sphygmomanometer
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        circa 1889, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         sphygmomanometer
+        </em>
+</h2>
+<p class="et">
+        Greek
+        <em class="mw_t_it">
+         sphygmos
+        </em>
+        pulse (from
+        <em class="mw_t_it">
+         sphyzein
+        </em>
+        to throb) + International Scientific Vocabulary
+        <em class="mw_t_it">
+         manometer
+        </em>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name ga-track-hom" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       cuff
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun (1)
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈkəf
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cuff0001.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           cuff
+          </em>
+</h2>
+<p class="entryNumbers">
+          (Entry 1 of 4)
+         </p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             something (such as a part of a sleeve or glove) encircling the wrist
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             the turned-back hem of a trouser leg
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num has-let">
+<span class="sb-0">
+<div class="sense has-sn">
+<span class="sn sense-3 a">
+<span class="num">
+             3
+            </span>
+<span class="letter">
+             a
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/handcuff">
+<span class="text-uppercase">
+               handcuff
+              </span>
+</a>
+</span>
+<span class="uns">
+<span class="un">
+<span class="mdash">
+               —
+              </span>
+<span class="unText">
+               usually used in plural
+              </span>
+</span>
+</span>
+</span>
+</div>
+</span>
+<span class="sb-1">
+<div class="sense has-sn">
+<span class="sn sense-b">
+<span class="letter">
+             b
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a usually wide metal band worn as a bracelet
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-4">
+<span class="num">
+             4
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             an inflatable band that is wrapped around an extremity to control the flow of blood through the part when recording blood pressure with a sphygmomanometer
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+<div class="dro">
+<span class="drp" id="off-the-cuff-anchor">
+         off the cuff
+        </span>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+               :
+              </strong>
+              without preparation
+              <strong class="mw_t_bc">
+               :
+              </strong>
+<a class="mw_t_sx" href="/dictionary/ad lib">
+<span class="text-uppercase">
+                ad lib
+               </span>
+</a>
+</span>
+<span class="ex-sent first-child t no-aq sents">
+              speaking
+              <em class="mw_t_it">
+               off the cuff
+              </em>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+<span class="drp" id="on-the-cuff-anchor">
+         on the cuff
+        </span>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+               :
+              </strong>
+              on credit
+             </span>
+<span class="ex-sent first-child t no-aq sents">
+              transacting business
+              <em class="mw_t_it">
+               on the cuff
+              </em>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of cuff">
+              Online Etymolgy for cuff
+              <!-- -->
+<!-- -->
+              (n.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               "bottom of a sleeve," mid-14c.,
+               <span class="foreign notranslate">
+                cuffe
+               </span>
+               "hand covering, mitten, glove," perhaps from Medieval Latin
+               <span class="foreign notranslate">
+                cuffia, cuphia
+               </span>
+               "head covering," which is of uncertain origin, perhaps ultimately from Greek.
+              </p>
+<p>
+               Sense of "band around the sleeve" is first attested 1520s; sense of "turned-up hem of trousers" is by 1896. Meaning "a fetter for the wrist" is from 1660s. Adverbial phrase
+               <span class="foreign notranslate">
+                off the cuff
+               </span>
+               "extemporaneously" is attested by 1938, American English colloquial, suggesting an actor or speaker reading from notes jotted on his shirt sleeves rather than reciting learned lines.
+               <span class="foreign notranslate">
+                Cuff-links
+               </span>
+               (also
+               <span class="foreign notranslate">
+                cufflinks
+               </span>
+               ) is from 1887.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:mid-14c.">
+               mid-14c.
+              </a>
+</div>
+</div>
+</div>
+</div>
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<div id="etymonline_v_45497" style="position:absolute;top:-100px">
+</div>
+<p class="word__name--TTbAA" title="Origin and meaning of cuff">
+              cuff
+              <!-- -->
+<!-- -->
+              (v.1)
+             </p>
+<section class="word__defination--2q7ZH">
+<p>
+               "to put a cuff on," 1690s, from
+               <a class="crossreference notranslate" href="/word/cuff#etymonline_v_438" title="Etymology, meaning and definition of cuff ">
+                cuff
+               </a>
+               (n.). Related:
+               <span class="foreign notranslate">
+                Cuffed
+               </span>
+               ;
+               <span class="foreign notranslate">
+                cuffing
+               </span>
+               .
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1690s">
+               1690s
+              </a>
+</div>
+</div>
+</div>
+</div>
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<div id="etymonline_v_439" style="position:absolute;top:-100px">
+</div>
+<p class="word__name--TTbAA" title="Origin and meaning of cuff">
+              cuff
+              <!-- -->
+<!-- -->
+              (v.2)
+             </p>
+<section class="word__defination--2q7ZH">
+<p>
+               "to strike with or as with the open hand," 1520s, of unknown origin, perhaps from Swedish
+               <span class="foreign notranslate">
+                kuffa
+               </span>
+               "to thrust, push." Related:
+               <span class="foreign notranslate">
+                Cuffed
+               </span>
+               ;
+               <span class="foreign notranslate">
+                cuffing
+               </span>
+               . As a noun, "a blow with the open hand," from 1560s.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1520s">
+               1520s
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span class="anchor-name anchor-spacer ga-track-hom" data-hom="2" href="#" id="h2-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<p class="hword">
+         cuff
+        </p>
+<span class="fl">
+<a class="important-blue-link" href="">
+          verb (1)
+         </a>
+</span>
+</div>
+</div>
+<div class="row headword-row">
+<div class="col">
+<span class="vg-ins">
+<span class="if">
+          cuffed
+         </span>
+<span class="sep-semicolon">
+          ;
+         </span>
+<span class="if">
+          cuffing
+         </span>
+<span class="sep-semicolon">
+          ;
+         </span>
+<span class="if">
+          cuffs
+         </span>
+</span>
+</div>
+</div>
+<div id="dictionary-entry-2">
+<div class="row vg-header">
+<div class="col">
+<p class="hword2">
+          Definition of
+          <em>
+           cuff
+          </em>
+          (Entry 2 of 4)
+         </p>
+</div>
+</div>
+<div class="vg">
+<p class="vd firstVd">
+<a class="important-blue-link" href="">
+          transitive verb
+         </a>
+</p>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             to furnish with a cuff
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/handcuff">
+<span class="text-uppercase">
+               handcuff
+              </span>
+</a>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span class="anchor-name anchor-spacer ga-track-hom" data-hom="3" href="#" id="h3-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<p class="hword">
+         cuff
+        </p>
+<span class="fl">
+<a class="important-blue-link" href="">
+          verb (2)
+         </a>
+</span>
+</div>
+</div>
+<div class="row headword-row">
+<div class="col">
+<span class="vg-ins">
+<span class="if">
+          cuffed
+         </span>
+<span class="sep-semicolon">
+          ;
+         </span>
+<span class="if">
+          cuffing
+         </span>
+<span class="sep-semicolon">
+          ;
+         </span>
+<span class="if">
+          cuffs
+         </span>
+</span>
+</div>
+</div>
+<div id="dictionary-entry-3">
+<div class="row vg-header">
+<div class="col">
+<p class="hword2">
+          Definition of
+          <em>
+           cuff
+          </em>
+          (Entry 3 of 4)
+         </p>
+</div>
+</div>
+<div class="vg">
+<p class="vd firstVd">
+<a class="important-blue-link" href="">
+          transitive verb
+         </a>
+</p>
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             to strike especially with or as if with the palm of the hand
+             <strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/buffet">
+<span class="text-uppercase">
+               buffet
+              </span>
+</a>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+<div class="vg">
+<p class="vd">
+<a class="important-blue-link" href="">
+          intransitive verb
+         </a>
+</p>
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/fight">
+<span class="text-uppercase">
+               fight
+              </span>
+</a>
+             ,
+             <a class="mw_t_sx" href="/dictionary/scuffle">
+<span class="text-uppercase">
+               scuffle
+              </span>
+</a>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span class="anchor-name anchor-spacer ga-track-hom" data-hom="4" href="#" id="h4-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<p class="hword">
+         cuff
+        </p>
+<span class="fl">
+<a class="important-blue-link" href="">
+          noun (2)
+         </a>
+</span>
+</div>
+</div>
+<div id="dictionary-entry-4">
+<div class="row vg-header">
+<div class="col">
+<p class="hword2">
+          Definition of
+          <em>
+           cuff
+          </em>
+          (Entry 4 of 4)
+         </p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a blow with the hand especially when open
+             <strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/slap">
+<span class="text-uppercase">
+               slap
+              </span>
+</a>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         cuff
+        </em>
+</h2>
+<p class="function-label">
+        Noun (1)
+       </p>
+<div class="uro">
+<span class="ure">
+         cuffless
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          ˈkəf-​ləs
+         </span>
+<a class="play-pron" data-dir="c" data-file="cuff0002" data-lang="en_us" data-title="How to pronounce cuff (audio)" href="/dictionary/cuff?pronunciation&amp;lang=en_us&amp;dir=c&amp;file=cuff0002" title="How to pronounce cuff (audio)">
+<img alt="How to pronounce cuff (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+</span>
+<span class="last-slash">
+         \
+        </span>
+<span class="fl">
+         adjective
+        </span>
+</div>
+</div>
+<div class="widget synonyms_list thesaurus-synonyms-module-anchor" id="synonyms-anchor">
+<h2>
+        Synonyms for
+        <em>
+         cuff
+        </em>
+</h2>
+<p class="function-label">
+        Synonyms: Noun (1)
+       </p>
+<ul class="mw-list">
+<li>
+<a class="" href="/dictionary/bang">
+          bang
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/bash">
+          bash
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/bat">
+          bat
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/beat">
+          beat
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/belt">
+          belt
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/biff">
+          biff
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/blow">
+          blow
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/bop">
+          bop
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/box">
+          box
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/buffet">
+          buffet
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/bust">
+          bust
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/chop">
+          chop
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/clap">
+          clap
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/clip">
+          clip
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/clout">
+          clout
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/crack">
+          crack
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/dab">
+          dab
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/douse">
+          douse
+         </a>
+</li>
+<li>
+         [
+         <span class="wsls">
+          British
+         </span>
+         ]
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/fillip">
+          fillip
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/hack">
+          hack
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/haymaker">
+          haymaker
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/hit">
+          hit
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/hook">
+          hook
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/knock">
+          knock
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/larrup">
+          larrup
+         </a>
+</li>
+<li>
+         [
+         <span class="wsls">
+          dialect
+         </span>
+         ]
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/lash">
+          lash
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/lick">
+          lick
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/pelt">
+          pelt
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/pick">
+          pick
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/plump">
+          plump
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/poke">
+          poke
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/pound">
+          pound
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/punch">
+          punch
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/rap">
+          rap
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/slam">
+          slam
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/slap">
+          slap
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/slug">
+          slug
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/smack">
+          smack
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/smash">
+          smash
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/sock">
+          sock
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/spank">
+          spank
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/stinger">
+          stinger
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/stripe">
+          stripe
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/stroke">
+          stroke
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/swat">
+          swat
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/swipe">
+          swipe
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/switch">
+          switch
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/thud">
+          thud
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/thump">
+          thump
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/thwack">
+          thwack
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/wallop">
+          wallop
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/welt">
+          welt
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/whack">
+          whack
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/wham">
+          wham
+         </a>
+         ,
+        </li>
+<li>
+<a class="syn-last" href="/dictionary/whop">
+          whop
+         </a>
+</li>
+<li>
+<span class="wvrs">
+          (
+          <span class="wvl">
+           also
+          </span>
+<span class="wva">
+<a href="/dictionary/whap">
+            whap
+           </a>
+</span>
+          )
+         </span>
+</li>
+</ul>
+<p class="function-label">
+        Synonyms: Noun (2)
+       </p>
+<ul class="mw-list">
+<li>
+<a class="" href="/dictionary/band">
+          band
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/bind">
+          bind
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/bond">
+          bond
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/bracelet">
+          bracelet
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/chain">
+          chain
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/fetter">
+          fetter
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/handcuff">
+          handcuff(s)
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/irons">
+          irons
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/ligature">
+          ligature
+         </a>
+         ,
+        </li>
+<li>
+<a class="" href="/dictionary/manacle">
+          manacle(s)
+         </a>
+         ,
+        </li>
+<li>
+<a class="syn-last" href="/dictionary/shackle">
+          shackle
+         </a>
+</li>
+</ul>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         cuff
+        </em>
+</h2>
+<p class="function-label">
+        Noun (1)
+       </p>
+<p class="ety-sl" data-entry-id="1">
+        1522, in the meaning defined at
+        <a href="#h1">
+         sense 1
+        </a>
+</p>
+<p class="function-label">
+        Verb (1)
+       </p>
+<p class="ety-sl" data-entry-id="2">
+        1693, in the meaning defined at
+        <a href="#h2">
+         sense 1
+        </a>
+</p>
+<p class="function-label">
+        Verb (2)
+       </p>
+<p class="ety-sl" data-entry-id="3">
+        1530, in the meaning defined at
+        <a href="#h3">
+         transitive sense
+        </a>
+</p>
+<p class="function-label">
+        Noun (2)
+       </p>
+<p class="ety-sl" data-entry-id="4">
+        1570, in the meaning defined
+        <a href="#h4">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         cuff
+        </em>
+</h2>
+<p class="function-label">
+        Noun (1)
+       </p>
+<p class="et">
+        Middle English
+        <em class="mw_t_it">
+         coffe, cuffe
+        </em>
+        mitten
+       </p>
+<p class="function-label">
+        Verb (2)
+       </p>
+<p class="et">
+        perhaps from obsolete English, glove, from Middle English
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name ga-track-hom" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       endocrine
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈen-də-krən
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        -ˌkrīn
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        -ˌkrēn
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/endocr02.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           endocrine
+          </em>
+</h2>
+<p class="entryNumbers">
+          (Entry 1 of 2)
+         </p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt hasSdSense">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             secreting internally
+            </span>
+</span>
+<span class="sdsense">
+<span class="sd">
+             specifically
+            </span>
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             producing secretions that are distributed in the body by way of the bloodstream
+            </span>
+<span class="ex-sent first-child t no-aq sents">
+             hormones produced by the
+             <span class="mw_t_wi">
+              endocrine
+             </span>
+             system
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, affecting, or resembling an endocrine gland or secretion
+            </span>
+<span class="ex-sent first-child t no-aq sents">
+<span class="mw_t_sp">
+<span class="mw_t_wi">
+               endocrine
+              </span>
+              tumors
+             </span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of endocrine">
+              endocrine
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               "secreting internally," 1914, from
+               <a class="crossreference notranslate" href="/word/endo-" title="Etymology, meaning and definition of endo- ">
+                endo-
+               </a>
+               + Latinized form of Greek
+               <span class="foreign notranslate">
+                krinein
+               </span>
+               "to separate, distinguish" (from PIE root
+               <a class="crossreference notranslate" href="/word/*krei-" title="Etymology, meaning and definition of *krei- ">
+                *krei-
+               </a>
+               "to sieve," thus "discriminate, distinguish"). Denoting glands having an internal secretion.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1914">
+               1914
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span class="anchor-name anchor-spacer ga-track-hom" data-hom="2" href="#" id="h2-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<p class="hword">
+         endocrine
+        </p>
+<span class="fl">
+<a class="important-blue-link" href="">
+          noun
+         </a>
+</span>
+</div>
+</div>
+<div id="dictionary-entry-2">
+<div class="row vg-header">
+<div class="col">
+<p class="hword2">
+          Definition of
+          <em>
+           endocrine
+          </em>
+          (Entry 2 of 2)
+         </p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/hormone">
+<span class="text-uppercase">
+               hormone
+              </span>
+<span class="text-lowercase">
+               sense 1
+              </span>
+</a>
+</span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/endocrine gland">
+<span class="text-uppercase">
+               endocrine gland
+              </span>
+</a>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget little_gems little-gems-module-anchor-1" id="note-1-anchor">
+<h2>
+        Did you know?
+       </h2>
+<p>
+        The body's glands remove specific substances from the blood and alter them for rerelease into the blood or removal. Glands such as those that produce saliva and sweat secrete their products through tiny ducts or tubes on or near the body's surface. The glands without ducts, called the
+        <em>
+         endocrine
+        </em>
+        glands, instead secrete their products into the bloodstream; the
+        <em>
+         endo-
+        </em>
+        root indicates that the secretions are internal rather than on the surface. The endocrine system  includes such glands as the pituitary (which controls growth, regulates the other endocrines, and performs many other tasks), the thyroid (another growth gland that also influences metabolism), the adrenals (which secrete adrenaline and steroids), the hypothalamus (which influences sleep and weight regulation), and the ovaries (which produce eggs). Endocrine problems are treated by
+        <em>
+         endocrinologists
+        </em>
+        .
+       </p>
+</div>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         endocrine
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web: Adjective
+        </span>
+<span class="ex-sent sents" data-example-id="11893030">
+<span class="t has-aq">
+          As Nicholas Kristof reported recently in the New York Times,
+          <em>
+           endocrine
+          </em>
+          disruptors—found in plastics, makeup, ATM receipts, pesticides, food, detergent, toys; in short, found everywhere—have a negative impact on egg quality, along with sperm count.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Elizabeth Nicholas,
+           <em>
+            Vogue
+           </em>
+           , 5 Nov. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11783937">
+<span class="t has-aq">
+          And that’s a big problem because these chemicals are linked to a host of health concerns including
+          <em>
+           endocrine
+          </em>
+          disruption, metabolic and reproductive effects across genders and age groups, and even attention problems in kids.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Alison Escalante,
+           <em>
+            Forbes
+           </em>
+           , 27 Oct. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="10946605">
+<span class="t has-aq">
+          Plastic and polyester are made from fossil fuels, and turning these materials into menstrual items often involves the use of
+          <em>
+           endocrine
+          </em>
+          disruptors and other environmentally-destructive chemicals.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jessica Defin,
+           <em>
+            Vogue
+           </em>
+           , 22 July 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="10840562">
+<span class="t has-aq">
+          Cohn is also investigating the multigenerational effects of other
+          <em>
+           endocrine
+          </em>
+          disruptors, including BPA and polyfluorinated compounds.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Carrie Arnold,
+           <em>
+            Scientific American
+           </em>
+           , 21 June 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="10732556">
+<span class="t has-aq">
+          Human
+          <em>
+           endocrine
+          </em>
+          glands secrete hormones and other chemical messengers that regulate crucial functions, from growth and reproduction to hunger and body temperature.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Carrie Arnold,
+           <em>
+            Scientific American
+           </em>
+           , 21 June 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="10512571">
+<span class="t has-aq">
+          The drug carries a potential risk for a type of thyroid tumor, so it shouldn't be taken by people with a personal or family history of certain thyroid and
+          <em>
+           endocrine
+          </em>
+          tumors.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Linda A. Johnson,
+           <em>
+            Chron
+           </em>
+           , 6 June 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="10512572">
+<span class="t has-aq">
+          The drug carries a potential risk for a type of thyroid tumor, so it shouldn’t be taken by people with a personal or family history of certain thyroid and
+          <em>
+           endocrine
+          </em>
+          tumors.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Linda A. Johnson,
+           <em>
+            chicagotribune.com
+           </em>
+           , 4 June 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="10403149">
+<span class="t has-aq">
+          When her period suddenly stopped at the age of 17, Sethi was diagnosed with polycystic ovarian syndrome (PCOS), an
+          <em>
+           endocrine
+          </em>
+          disorder characterized by excess male hormones, irregular periods and cysts on the ovaries.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Anna Haines,
+           <em>
+            Forbes
+           </em>
+           , 27 May 2021
+          </span>
+</span>
+</span>
+<span class="ex-header function-label">
+         Recent Examples on the Web: Noun
+        </span>
+<span class="ex-sent sents" data-example-id="11792815">
+<span class="t has-aq">
+          The drug can disrupt the
+          <em>
+           endocrine
+          </em>
+          system, potentially affecting the activity of hormones that help regulate fetal development.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            New York Times
+           </em>
+           , 21 Oct. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11585088">
+<span class="t has-aq">
+          Our mitochondria sputter, our
+          <em>
+           endocrine
+          </em>
+          system sags, our DNA snaps.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Margaret Talbot,
+           <em>
+            The New Yorker
+           </em>
+           , 11 Aug. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11477557">
+<span class="t has-aq">
+          Infants are especially vulnerable to EDCs, since the development of their bodies depends on a healthy
+          <em>
+           endocrine
+          </em>
+          system.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Matt Simon,
+           <em>
+            Wired
+           </em>
+           , 22 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11477559">
+<span class="t has-aq">
+          Triclosan and triclocarban have been identified as
+          <em>
+           endocrine
+          </em>
+          -disrupting chemicals, says Andrea Gore, a professor of pharmacology at the University of Texas at Austin.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Heather Mayer Irvine,
+           <em>
+            Popular Mechanics
+           </em>
+           , 20 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11477558">
+<span class="t has-aq">
+          Our mitochondria sputter, our
+          <em>
+           endocrine
+          </em>
+          system sags, our DNA snaps.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Margaret Talbot,
+           <em>
+            The New Yorker
+           </em>
+           , 11 Aug. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11370738">
+<span class="t has-aq">
+          Our mitochondria sputter, our
+          <em>
+           endocrine
+          </em>
+          system sags, our DNA snaps.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Margaret Talbot,
+           <em>
+            The New Yorker
+           </em>
+           , 11 Aug. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11264991">
+<span class="t has-aq">
+          By disrupting major bodily functions, such as the
+          <em>
+           endocrine
+          </em>
+          , neurological, and immune systems, hormonal contraception can affect energy levels, memory, concentration, adrenalin levels, and even motor coordination.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Reagan Barklage,
+           <em>
+            National Review
+           </em>
+           , 29 Aug. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11264990">
+<span class="t has-aq">
+          Our mitochondria sputter, our
+          <em>
+           endocrine
+          </em>
+          system sags, our DNA snaps.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Margaret Talbot,
+           <em>
+            The New Yorker
+           </em>
+           , 11 Aug. 2021
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         endocrine
+        </em>
+</h2>
+<p class="function-label">
+        Adjective
+       </p>
+<p class="ety-sl" data-entry-id="1">
+        1914, in the meaning defined at
+        <a href="#h1">
+         sense 1
+        </a>
+</p>
+<p class="function-label">
+        Noun
+       </p>
+<p class="ety-sl" data-entry-id="2">
+        1922, in the meaning defined at
+        <a href="#h2">
+         sense 1
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         endocrine
+        </em>
+</h2>
+<p class="function-label">
+        Adjective
+       </p>
+<p class="et">
+        borrowed from French, from
+        <em class="mw_t_it">
+         endo-
+        </em>
+<a class="mw_t_et_link" href="/dictionary/end-#etymology">
+         endo-
+        </a>
+        +
+        <em class="mw_t_it">
+         -crine,
+        </em>
+        as in
+        <em class="mw_t_it">
+         olocrine, holocrine
+        </em>
+<a class="mw_t_et_link" href="/dictionary/holocrine#etymology">
+         holocrine
+        </a>
+        and
+        <em class="mw_t_it">
+         mérocrine
+        </em>
+<a class="mw_t_et_link" href="/dictionary/merocrine#etymology">
+         merocrine
+        </a>
+</p>
+<p class="et_snote">
+<span class="note-txt">
+         Note:
+        </span>
+        Word introduced by the French histologist Édouard Laguesse (1861-1927) in "Sur la formation des îlots de Langerhans dans le pancréas,"
+        <em class="mw_t_it">
+         Comptes rendus hebdomadaires des séances et mémoires de la Société de Biologie,
+        </em>
+        45. tome (1893), p. 820. The conclusions summarized in this report were treated in more detail in the author's "Recherches sur l'histogénie du pancréas chez le mouton," carried over two numbers of the
+        <em class="mw_t_it">
+         Journal de l'anatomie et de la physiologie,
+        </em>
+        vols. 31-32 (1895-96). In vol. 32, p. 245, Laguesse remarks on the word, now used in the collocation
+        <em class="mw_t_it">
+         îlots endocrines,
+        </em>
+        referring to the islets of Langerhans: "C'est en 1893 (29 juillet), dans une communication préliminaire faite à la Société de Biologie, que j'ais pour la première fois prononcé ce mot et émis cet hypothèse, mais avec une grande réserve …" ("It was in 1893 (July 29), in a preliminary communication made to the Société de Biologie, that I uttered this word and put forward this hypothesis for the first time, though with great reserve …"). In an undated manuscript note Laguesse commented on the introduction of the word: "Dès ma première communication sur les îlots pancréatiques en 1893, j'avais été gêné d'avoir toujours à répéter ce qualificatif 'à sécrétion interne' et j'étais frappé de la bonne allure et de la simplicité des termes holocrine et mérocrine créés par Ranvier. A son exemple je forgeai le vocable endocrine, de ενδον en dedans, κρινω je sépare, je sécrète. Il devait répondre à une véritable nécessité, si nous en jugeon[s] d'après son succès." ("From the time of my first communication on the pancreatic islets in 1893, I was bothered by the need to always repeat the qualification 'by internal secretion,' and I was struck by the attractiveness and simplicity of the terms
+        <em class="mw_t_it">
+         holocrine
+        </em>
+        and
+        <em class="mw_t_it">
+         merocrine
+        </em>
+        created by Ranvier. After his example I coined the word
+        <em class="mw_t_it">
+         endocrine,
+        </em>
+        de
+        <em class="mw_t_it">
+         endon
+        </em>
+        'inside' and
+        <em class="mw_t_it">
+         krinō
+        </em>
+        'I separate, I secrete.' It must have responded to a real need, to judge by its success.") (See reproduction of the note in Pierre Fossati, "Edouard Laguesse à Lille en 1893 crée le terme 'endocrine' et ouvre l'ère de l'endocrinologie,"
+        <em class="mw_t_it">
+         Histoire des sciences médicales,
+        </em>
+        tome 38 [2004], pp. 433-40.)
+       </p>
+<p class="function-label">
+        Noun
+       </p>
+<p class="et">
+        derivative of
+        <a class="mw_t_et_link" href="/dictionary/endocrine#etymology">
+         endocrine
+         <span class="text-lowercase">
+          entry
+         </span>
+         1
+        </a>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       vasodilation
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˌvā-zō-dī-ˈlā-shən
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        -də-
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/v/vasodi01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<div class="row headword-row">
+<div class="col">
+<span class="entry-attr vrs">
+       variants:
+       <span class="vr">
+<span class="vl">
+         or
+        </span>
+<span class="va" id="vasodilatation-anchor">
+         vasodilatation
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          ˌvā-​zō-​ˌdi-​lə-​ˈtā-​shən
+         </span>
+<a class="play-pron" data-dir="v" data-file="vasodi02" data-lang="en_us" data-title="How to pronounce vasodilation (audio)" href="/dictionary/vasodilation?pronunciation&amp;lang=en_us&amp;dir=v&amp;file=vasodi02" title="How to pronounce vasodilation (audio)">
+<img alt="How to pronounce vasodilation (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+<span class="addPunct">
+          ,
+         </span>
+<span class="mw">
+          -​ˌdī-​lə-​
+         </span>
+</span>
+<span class="last-slash">
+         \
+        </span>
+</span>
+</span>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           vasodilation
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             widening of the lumen of blood vessels
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of vasodilation">
+              vasodilation
+              <!-- -->
+<!-- -->
+              (n.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               1896, from
+               <span class="foreign notranslate">
+                vasopressor
+               </span>
+               , from
+               <span class="foreign notranslate">
+                vaso-
+               </span>
+               , combining form of Latin
+               <span class="foreign notranslate">
+                vas
+               </span>
+               "container, vessel" (see
+               <a class="crossreference notranslate" href="/word/vas" title="Etymology, meaning and definition of vas ">
+                vas
+               </a>
+               ) +
+               <a class="crossreference notranslate" href="/word/dilation" title="Etymology, meaning and definition of dilation ">
+                dilation
+               </a>
+               . Related:
+               <span class="foreign notranslate">
+                Vasodilator
+               </span>
+               (1881).
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1896">
+               1896
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         vasodilation
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="9508887">
+<span class="t has-aq">
+          The cold weather and
+          <em>
+           vasodilation
+          </em>
+          of blood vessels causes more tightness in the muscles, which have to work harder than in milder weather.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Kelly Dinardo,
+           <em>
+            New York Times
+           </em>
+           , 6 Feb. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7280247">
+<span class="t has-aq">
+          That's because their bodies naturally dilate their blood vessels in a process called
+          <em>
+           vasodilation
+          </em>
+          to compensate for the reduced oxygen content.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Kristen Rogers,
+           <em>
+            CNN
+           </em>
+           , 23 Apr. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="4131060">
+<span class="t has-aq">
+          When your heart rate goes up, your blood vessels begin to expand (
+          <em>
+           vasodilation
+          </em>
+          ) to pump more blood around your body.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jessica Cruel,
+           <em>
+            SELF
+           </em>
+           , 27 July 2018
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="3319928">
+<span class="t has-aq">
+          For decades to come, migraine pain would be blamed primarily on the dilation of blood vessels (
+          <em>
+           vasodilation
+          </em>
+          ) in the brain.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           David Noonan,
+           <em>
+            Scientific American
+           </em>
+           , 1 Dec. 2015
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         vasodilation
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1908, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         vasodilation
+        </em>
+</h2>
+<p class="et">
+<a class="mw_t_et_link" href="/dictionary/vasodilator#etymology">
+         vaso(dilator)
+        </a>
+        +
+        <a class="mw_t_et_link" href="/dictionary/dilation#etymology">
+         dilation
+        </a>
+        or
+        <a class="mw_t_et_link" href="/dictionary/dilatation#etymology">
+         dilatation
+        </a>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       renin
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈrē-nən
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        ˈre-
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/r/renin001.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           renin
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a proteolytic enzyme of the kidney that plays a major role in the release of angiotensin
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of renin">
+              renin
+              <!-- -->
+<!-- -->
+              (n.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               enzyme found in kidneys, 1894, from German
+               <span class="foreign notranslate">
+                Renin
+               </span>
+               , from Latin
+               <span class="foreign notranslate">
+                renes
+               </span>
+               "kidneys" (see
+               <a class="crossreference notranslate" href="/word/renal" title="Etymology, meaning and definition of renal ">
+                renal
+               </a>
+               ) +
+               <a class="crossreference notranslate" href="/word/-in#etymonline_v_42359" title="Etymology, meaning and definition of -in ">
+                -in
+               </a>
+               (2).
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1894">
+               1894
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         renin
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="5132591">
+<span class="t has-aq">
+          One of the ways the body exerts this control is with a hormone called
+          <em>
+           renin
+          </em>
+          , which makes blood vessels narrower when the pressure needs to be kept up.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            Quanta Magazine
+           </em>
+           , 30 Nov. 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="4915340">
+<span class="t has-aq">
+          Olfr78, Pluznick and her colleagues discovered, helps drive the production of
+          <em>
+           renin
+          </em>
+          .
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            Quanta Magazine
+           </em>
+           , 30 Nov. 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="2946328">
+<span class="t has-aq">
+          Over the next 15 years, investigations by several groups showed that
+          <em>
+           renin
+          </em>
+          itself did not affect blood vessels, but rather activated a blood protein called angiotensinogen, making angiotensin.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Mark C. Fishman,
+           <em>
+            STAT
+           </em>
+           , 7 May 2018
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="2811190">
+<span class="t has-aq">
+          Thirty-six years later, poor blood flow to the kidneys was linked to high blood pressure and release of the protein
+          <em>
+           renin
+          </em>
+          .
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Mark C. Fishman,
+           <em>
+            STAT
+           </em>
+           , 7 May 2018
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         renin
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1903, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         renin
+        </em>
+</h2>
+<p class="et">
+        International Scientific Vocabulary, from Latin
+        <em class="mw_t_it">
+         renes
+        </em>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       angiotensin
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˌan-jē-ō-ˈten(t)-sən
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/angiot01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           angiotensin
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt hasSdSense">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             either of two forms of a kinin of which one has marked vasoconstrictive action
+            </span>
+</span>
+<span class="sdsense">
+<span class="sd">
+             also
+            </span>
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a synthetic amide derivative of the physiologically active form used to treat some forms of hypotension
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         angiotensin
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="7614805">
+<span class="t has-aq">
+          Millions of blood-pressure pills known as
+          <em>
+           angiotensin
+          </em>
+          II receptor blockers were recalled beginning in July 2018 after it was found their active ingredients were contaminated with NDMA as a byproduct of the manufacturing process.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Anna Edney,
+           <em>
+            Bloomberg.com
+           </em>
+           , 30 May 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7414231">
+<span class="t has-aq">
+          The ape form of the
+          <em>
+           angiotensin
+          </em>
+          -converting enzyme 2 receptor that the new coronavirus uses to enter cells is identical to the human one, making it likely that apes can be infected, according to an 11 April preprint on bioRxiv.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Ann Gibbons,
+           <em>
+            Science | AAAS
+           </em>
+           , 1 May 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7310601">
+<span class="t has-aq">
+          The spike protein attaches to a receptor on human cells called
+          <em>
+           angiotensin
+          </em>
+          -converting enzyme 2.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Kai Kupferschmidt,
+           <em>
+            Science | AAAS
+           </em>
+           , 28 Apr. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7310602">
+<span class="t has-aq">
+          Research has shown estrogen may have an effect on a protein known as
+          <em>
+           angiotensin
+          </em>
+          -converting enzyme 2 (ACE2), for example.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Roni Caryn Rabin,
+           <em>
+            New York Times
+           </em>
+           , 27 Apr. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7310603">
+<span class="t has-aq">
+          Research has shown estrogen may have an effect on a protein known as
+          <em>
+           angiotensin
+          </em>
+          -converting enzyme 2 (ACE2), for example.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Roni Caryn Rabin,
+           <em>
+            BostonGlobe.com
+           </em>
+           , 27 Apr. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7310604">
+<span class="t has-aq">
+          In a healthy person, the ACE2 receptor chops up two forms of a protein called
+          <em>
+           angiotensin
+          </em>
+          to keep blood pressure stable, among other things.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Kate Sheridan,
+           <em>
+            STAT
+           </em>
+           , 10 Apr. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7204711">
+<span class="t has-aq">
+          The virus seems to attack the body by attaching to a binding receptor called
+          <em>
+           angiotensin
+          </em>
+          -converting enzyme-2, or ACE-2.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Jan Hoffman,
+           <em>
+            New York Times
+           </em>
+           , 9 Apr. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7204712">
+<span class="t has-aq">
+          The concern stems from the fact that SARS and the new coronavirus enter cells by latching on to a protein called
+          <em>
+           angiotensin
+          </em>
+          -converting enzyme 2, or ACE2 for short.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            National Geographic
+           </em>
+           , 24 Mar. 2020
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         angiotensin
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1958, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         angiotensin
+        </em>
+</h2>
+<p class="et">
+<em class="mw_t_it">
+         angio
+        </em>
+        tonin, an earlier name for the substance (from
+        <a class="mw_t_et_link" href="/dictionary/angio-#etymology">
+         angio-
+        </a>
+        + Greek
+        <em class="mw_t_it">
+         tónos
+        </em>
+        "stretching, strain, tension," alluding to its pressor effect +
+        <a class="mw_t_et_link" href="/dictionary/-in#etymology">
+         -in
+         <span class="text-lowercase">
+          entry
+         </span>
+         1
+        </a>
+        ) + hyper
+        <em class="mw_t_it">
+         tensin,
+        </em>
+        a synonymous name, from
+        <a class="mw_t_et_link" href="/dictionary/hypertension#etymology">
+         hypertens(ion)
+        </a>
+        +
+        <a class="mw_t_et_link" href="/dictionary/-in#etymology">
+         -in
+         <span class="text-lowercase">
+          entry
+         </span>
+         1
+        </a>
+        , after Spanish
+        <em class="mw_t_it">
+         hipertensina
+        </em>
+        — more at
+        <a class="mw_t_mat" href="/dictionary/tone#etymology">
+         tone
+         <span class="text-lowercase">
+          entry
+         </span>
+         1
+        </a>
+</p>
+<p class="et_snote">
+<span class="note-txt">
+         Note:
+        </span>
+        The term
+        <em class="mw_t_it">
+         angiotonin
+        </em>
+        was introduced by the American physiologist Irvine H. Page (1901-91) and biochemist Oscar M. Helmer in "A crystalline pressor substance (angiotonin) resulting from the reaction between renin and renin activator,"
+        <em class="mw_t_it">
+         Journal of Experimental Medicine,
+        </em>
+        vol. 71, No. 1 (January 1, 1940), pp. 29-42. The etymology is stated explicitly: "For this substance we suggest the name 'angiotonin' [Greek ἀγγεῖον, blood vessel, + τόνος (τείνω), strain]" (p. 29). Spanish
+        <em class="mw_t_it">
+         hipertensina
+        </em>
+        was introduced by the Argentine physiologist Eduardo Braun-Menéndez (1903-59) and coworkers in "La sustancia hipertensora de la sangre del riñón isquemiado,"
+        <em class="mw_t_it">
+         Revista de la Sociedad Argentina de Biología,
+        </em>
+        vol. 15 (1939), pp. 420-25. Page and Braun-Menéndez later agreed to merge the two synonymous names into
+        <em class="mw_t_it">
+         angiotensin
+        </em>
+        ; see "Suggested Revision of Nomenclature—Angiotensin,"
+        <em class="mw_t_it">
+         Science,
+        </em>
+        vol. 127, Issue 3292 (January 31, 1958), p. 242.
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       aldosterone
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        al-ˈdä-stə-ˌrōn
+       </span>
+<span class="pun">
+        ;
+       </span>
+<span class="pr">
+        ˌal-dō-ˈster-ˌōn
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        -ˈstir-
+       </span>
+<span class="pun">
+        ;
+       </span>
+<span class="pr">
+        ˈal-dō-stə-ˌrōn
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/aldost01.mp3">
+</audio>
+</div>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/aldos02r.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           aldosterone
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a steroid hormone C
+             <sub>
+              21
+             </sub>
+             H
+             <sub>
+              28
+             </sub>
+             O
+             <sub>
+              5
+             </sub>
+             of the adrenal cortex that functions in the regulation of the salt and water balance of the body
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of aldosterone">
+              Online Etymolgy for aldosterone
+              <!-- -->
+<!-- -->
+              (n.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               isolated 1953, named with
+               <a class="crossreference notranslate" href="/word/-one" title="Etymology, meaning and definition of -one ">
+                -one
+               </a>
+               + combining forms of
+               <a class="crossreference notranslate" href="/word/aldehyde" title="Etymology, meaning and definition of aldehyde ">
+                aldehyde
+               </a>
+               and
+               <a class="crossreference notranslate" href="/word/sterol" title="Etymology, meaning and definition of sterol ">
+                sterol
+               </a>
+               .
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1953">
+               1953
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         aldosterone
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="11394213">
+<span class="t has-aq">
+          Her body does not produce enough cortisol and
+          <em>
+           aldosterone
+          </em>
+          .
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Meghan Mccormick,
+           <em>
+            Forbes
+           </em>
+           , 10 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="8643428">
+<span class="t has-aq">
+          She was started on two medications: hydrocortisone, to replace the cortisol, and Florinef, to replace the
+          <em>
+           aldosterone
+          </em>
+          .
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Lisa Sanders,
+           <em>
+            New York Times
+           </em>
+           , 30 Sep. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="8542486">
+<span class="t has-aq">
+          Another adrenal hormone,
+          <em>
+           aldosterone
+          </em>
+          , controls sodium levels, and through that, blood pressure.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Lisa Sanders,
+           <em>
+            New York Times
+           </em>
+           , 30 Sep. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="8542487">
+<span class="t has-aq">
+          To make matters worse, glycyrrhetinic acid also interferes with enzymes in the liver that influence
+          <em>
+           aldosterone
+          </em>
+          levels, another critical steroid hormone—which exacerbates all the other health effects of the toxin.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Beth Mole,
+           <em>
+            Ars Technica
+           </em>
+           , 25 Sep. 2020
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         aldosterone
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1954, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         aldosterone
+        </em>
+</h2>
+<p class="et">
+<em class="mw_t_it">
+         ald
+        </em>
+        ehyde +
+        <em class="mw_t_it">
+         -o-
+        </em>
+        +
+        <em class="mw_t_it">
+         -sterone
+        </em>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       natriuresis
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˌnā-trē-yu̇-ˈrē-səs
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/n/natriu01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           natriuresis
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             excessive loss of sodium in the urine
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         natriuresis
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         natriuretic
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          ˌnā-​trē-​yu̇-​ˈre-​tik
+         </span>
+<a class="play-pron" data-dir="n" data-file="natriu02" data-lang="en_us" data-title="How to pronounce natriuresis (audio)" href="/dictionary/natriuresis?pronunciation&amp;lang=en_us&amp;dir=n&amp;file=natriu02" title="How to pronounce natriuresis (audio)">
+<img alt="How to pronounce natriuresis (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+</span>
+<span class="last-slash">
+         \
+        </span>
+<span class="fl">
+         adjective or noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         natriuresis
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1957, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         natriuresis
+        </em>
+</h2>
+<p class="et">
+        New Latin
+        <em class="mw_t_it">
+         natrium
+        </em>
+        "sodium" (from
+        <em class="mw_t_it">
+         natr-
+        </em>
+        —in French
+        <em class="mw_t_it">
+         natron
+        </em>
+<a class="mw_t_et_link" href="/dictionary/natron#etymology">
+         natron
+        </a>
+        — + New Latin
+        <em class="mw_t_it">
+         -ium
+        </em>
+<a class="mw_t_et_link" href="/dictionary/-ium#etymology">
+         -ium
+        </a>
+        ) + English
+        <em class="mw_t_it">
+         -uresis
+        </em>
+        (in
+        <a class="mw_t_et_link" href="/dictionary/diuresis#etymology">
+         diuresis
+        </a>
+        ,
+        <a class="mw_t_et_link" href="/dictionary/enuresis#etymology">
+         enuresis
+        </a>
+        )
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       baroreceptor
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˌber-ō-ri-ˈsep-tər
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        ˌba-rō-
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/b/barore01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<div class="row headword-row">
+<div class="col">
+<span class="entry-attr vrs">
+       variants:
+       <span class="vr">
+<span class="vl">
+         or less commonly
+        </span>
+<span class="va" id="baroceptor-anchor">
+         baroceptor
+        </span>
+<span class="first-slash">
+         \
+        </span>
+<span class="prt-a">
+<span class="mw">
+          ˈber-​ō-​ˌsep-​tər
+         </span>
+<a class="play-pron" data-dir="b" data-file="barore02" data-lang="en_us" data-title="How to pronounce baroreceptor (audio)" href="/dictionary/baroreceptor?pronunciation&amp;lang=en_us&amp;dir=b&amp;file=barore02" title="How to pronounce baroreceptor (audio)">
+<img alt="How to pronounce baroreceptor (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+<span class="addPunct">
+          ,
+         </span>
+<span class="mw">
+          ˈba-​rō-​
+         </span>
+</span>
+<span class="last-slash">
+         \
+        </span>
+</span>
+</span>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           baroreceptor
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a sensory nerve ending especially in the walls of large arteries (such as the carotid sinus) that is sensitive to changes in blood pressure
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         baroreceptor
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1948, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       epistaxis
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˌe-pə-ˈstak-səs
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/epista04.mp3">
+</audio>
+</div>
+</div>
+</div>
+<div class="row headword-row">
+<div class="col">
+<span class="vg-ins">
+<span class="il plural">
+        plural
+       </span>
+<span class="if">
+        epistaxes
+       </span>
+<span class="first-slash">
+        \
+       </span>
+<span class="prt-a">
+<span class="mw">
+         ˌe-​pə-​ˈstak-​ˌsēz
+        </span>
+<a class="play-pron" data-dir="e" data-file="epista05" data-lang="en_us" data-title="How to pronounce epistaxis (audio)" href="/dictionary/epistaxis?pronunciation&amp;lang=en_us&amp;dir=e&amp;file=epista05" title="How to pronounce epistaxis (audio)">
+<img alt="How to pronounce epistaxis (audio)" class="svg" src="/images/svg/audio.svg"/>
+</a>
+</span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           epistaxis
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+<a class="mw_t_sx" href="/dictionary/nosebleed">
+<span class="text-uppercase">
+               nosebleed
+              </span>
+</a>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of epistaxis">
+              epistaxis
+              <!-- -->
+<!-- -->
+              (n.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               "nosebleed," 1793, medical Latin, as if from Greek
+               <span class="foreign notranslate">
+                *epistaxis
+               </span>
+               , a false reading for
+               <span class="foreign notranslate">
+                epistagmos
+               </span>
+               , from
+               <span class="foreign notranslate">
+                epi
+               </span>
+               "upon" (see
+               <a class="crossreference notranslate" href="/word/epi-" title="Etymology, meaning and definition of epi- ">
+                epi-
+               </a>
+               ) +
+               <span class="foreign notranslate">
+                stazein
+               </span>
+               "to let fall in drops" (see
+               <a class="crossreference notranslate" href="/word/stalactite" title="Etymology, meaning and definition of stalactite ">
+                stalactite
+               </a>
+               ).
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1793">
+               1793
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         epistaxis
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1793, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         epistaxis
+        </em>
+</h2>
+<p class="et">
+        New Latin, from Greek, from
+        <em class="mw_t_it">
+         epistazein
+        </em>
+        to drip on, to bleed at the nose again, from
+        <em class="mw_t_it">
+         epi-
+        </em>
+        +
+        <em class="mw_t_it">
+         stazein
+        </em>
+        to drip
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       tinnitus
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        noun
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈti-nə-təs
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        tə-ˈnī-təs
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/tinnit01.mp3">
+</audio>
+</div>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/tinnit02.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           tinnitus
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a sensation of noise (such as a ringing or roaring) that is typically caused by a bodily condition (such as a disturbance of the auditory nerve or wax in the ear) and usually is of the subjective form which can only be heard by the one affected
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of tinnitus">
+              tinnitus
+              <!-- -->
+<!-- -->
+              (n.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               1843, from Latin
+               <span class="foreign notranslate">
+                tinnitus
+               </span>
+               "a ringing, jingling," from
+               <span class="foreign notranslate">
+                tinnire
+               </span>
+               "to ring, tinkle" (see
+               <a class="crossreference notranslate" href="/word/tintinnabulation" title="Etymology, meaning and definition of tintinnabulation ">
+                tintinnabulation
+               </a>
+               ).
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1843">
+               1843
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         tinnitus
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="11870487">
+<span class="t has-aq">
+          Symptoms include headaches, dizziness, cognitive difficulties,
+          <em>
+           tinnitus
+          </em>
+          , vertigo and trouble with seeing, hearing or balancing.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Conor Finnegan,
+           <em>
+            ABC News
+           </em>
+           , 5 Nov. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11663181">
+<span class="t has-aq">
+          Symptoms include headaches, dizziness, cognitive difficulties,
+          <em>
+           tinnitus
+          </em>
+          , vertigo and trouble with seeing, hearing or balancing.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Conor Finnegan,
+           <em>
+            ABC News
+           </em>
+           , 12 Oct. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11663183">
+<span class="t has-aq">
+          In August, warnings were added that the vaccine also could trigger
+          <em>
+           tinnitus
+          </em>
+          , or ringing in the ears, diarrhea and vomiting.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Kristen Jordan Shamus,
+           <em>
+            Detroit Free Press
+           </em>
+           , 19 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11663182">
+<span class="t has-aq">
+          These include a rare autoimmune disorder called relapsing polychondritis that causes pain and swelling of the ear, nausea, and dizziness; chronic migraines; and myofascial pain syndrome that causes
+          <em>
+           tinnitus
+          </em>
+          , or TMJ, and neck and wrist pain.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Kimberly Goad,
+           <em>
+            Marie Claire
+           </em>
+           , 7 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11555456">
+<span class="t has-aq">
+          The researchers also believe their findings could offer a new treatment for conditions such as stroke as well as
+          <em>
+           tinnitus
+          </em>
+          , or ringing in the ears.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Mo Costandi,
+           <em>
+            Scientific American
+           </em>
+           , 29 June 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11235739">
+<span class="t has-aq">
+          Common symptoms included memory loss, tremors, hallucinations,
+          <em>
+           tinnitus
+          </em>
+          , blurred vision, headaches, persistent itchiness and brain fog.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            oregonlive
+           </em>
+           , 4 Aug. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11235740">
+<span class="t has-aq">
+          The excessive noise and vibration that the Ajax generates when moving has caused some of the troops riding inside to experience
+          <em>
+           tinnitus
+          </em>
+          , swollen joints, and nausea, according to a Sun report.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Kyle Mizokami,
+           <em>
+            Popular Mechanics
+           </em>
+           , 22 July 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11235738">
+<span class="t has-aq">
+          The app also includes a Superior Sleep function that will be particularly welcome to sufferers of
+          <em>
+           tinnitus
+          </em>
+          or anyone living near a busy road.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Mark Sparrow,
+           <em>
+            Forbes
+           </em>
+           , 5 July 2021
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         tinnitus
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1843, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         tinnitus
+        </em>
+</h2>
+<p class="et">
+        Latin, ringing, tinnitus, from
+        <em class="mw_t_it">
+         tinnire
+        </em>
+        to ring, of imitative origin
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body></html>
