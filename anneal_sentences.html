@@ -1,0 +1,531 @@
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=2.0" name="viewport"/>
+<link href="favicon.png" rel="icon" type="image/png"/>
+<title>My Wordlist</title>
+<style class="audio-player">
+
+   html, body {
+        
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    .audio-card {
+            display:block;
+            width: 400px;
+            margin:12px 0px;
+            margin-bottom: 2px;
+            padding:0px 0px;
+            }
+
+    button.custom-play-btn {
+                height: 40px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 4px 4px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+
+        span.pr {
+            display:none;
+        }
+</style>
+<script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.getElementsByClassName("pr")[0].style.display="inline";
+          } else {
+            audio.pause();
+            // btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          //btn.textContent = '▶ Play';
+        });
+      });
+    });
+</script>
+<style class="dustbin">
+    footer {
+
+      width: 500px;
+      display: none;
+    }
+
+    footer.active {
+      display: block;
+    }
+
+    /* 1. Make sure the div is positioned relative so children can absolute-position inside it */
+    .main-item {
+      position: relative;
+      border: 2px solid #ccc;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 8px;
+      min-height: 80px;
+    }
+
+    /* 2. Style and position the close button at the bottom-right corner */
+    .close-btn {
+      position: absolute;
+      bottom: 15px;
+      right: 10px;
+      font-size: 0.5rem;
+      background-color: #9d97a1;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 14px;
+      height: 30px;
+    }
+
+    .close-btn:hover {
+      background-color: #cc0000;
+    }
+</style>
+<style class="TextInput">
+    input[type="text"] {
+      display: block;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+      ;
+      width: 100%;
+      max-width: 400px;
+
+      padding: 4px 4px;
+      padding-bottom: 6px;
+      padding-left: 0.5rem;
+      font-size: 1.5rem;
+      font-family: inherit;
+      color: #1e293b;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      /* Soft gray border */
+      border-radius: 8px;
+      /* Modern rounded corners */
+      outline: none;
+      transition: all 0.15s ease-in-out;
+      /* Smooth transition for focus effects */
+    }
+
+    input.correct {
+      background-color: aquamarine;
+      transition: none;
+    }
+
+    /* Modern focus state (glow/border color change) */
+    input[type="text"]:focus {
+      border-color: #3b82f6;
+      /* Vibrant modern blue */
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+      /* Soft outer glow */
+    }
+
+    /* Placeholder styling */
+    input[type="text"]::placeholder {
+      color: #94a3b8;
+    }
+  </style>
+<style>
+    body {
+      font-family: "Microsoft Yahei";
+      width: 480px;
+    }
+
+    span.ex-sent {
+      display: block;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+      line-height: 1.8rem;
+    }
+
+    span.dtText::before {
+      content: '🔗';
+      font-size: 0.8rem
+    }
+
+    span.dtText {
+      color: darkblue;
+    }
+
+    span.mwtwi {
+      text-decoration: underline green;
+      text-underline-offset: 6px;
+      color: rgba(0, 128, 0, 0);
+      display: inline-block;
+    }
+
+    span.mwtwi.show {
+      color: rgba(0, 128, 0, 1);
+    }
+
+    span.mwtwi::first-letter {
+      color: green !important;
+    }
+
+    div.main-item {
+      width: 480px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+      $("span.mwtwi").click(function () {
+        $(this).toggleClass("show")
+      });
+    });
+  </script>
+<script class="checkSpelling">
+    document.addEventListener("DOMContentLoaded", () => {
+      // Select all inputs once and loop through them
+      document.querySelectorAll('input').forEach(inputField => {
+        inputField.addEventListener('input', (event) => {
+          const field = event.target;
+          // Compare value to name and toggle the "correct" class
+          const cleanWord = field.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (field.value.toLowerCase() === cleanWord.toLowerCase()) {
+            field.classList.add("correct");
+            field.value = field.name
+          } else {
+            field.classList.remove("correct");
+          }
+        });
+      });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Collect all input elements into an array for easy index tracking
+      const inputs = Array.from(document.querySelectorAll('input'));
+
+      inputs.forEach((inputField, index) => {
+        inputField.addEventListener('keydown', (event) => {
+          // Check if the pressed key is "Enter"
+          if (event.ctrlKey && event.key === 'Enter') {
+            event.preventDefault();
+            inputField.value = inputField.name
+            inputField.classList.add("correct")
+          } else {
+            if (event.key === 'Enter') {
+              event.preventDefault(); // Prevents accidental form submission
+              // Find the next input in the array and focus it
+              const nextInput = inputs[index + 1];
+              if (nextInput) {
+                nextInput.focus();
+              }
+            }
+          }
+
+
+        });
+      });
+    });
+  </script>
+<script class="dustbin">
+    window.onload = function () {
+      // 1. Initialize noshowlist using 'let' so it can be reassigned
+      let noshowlist = [];
+      let savedNote = localStorage.getItem("noshowlist");
+
+      if (savedNote) {
+        try {
+          noshowlist = JSON.parse(savedNote);
+        } catch (e) {
+          console.error("Failed to parse noshowlist from localStorage", e);
+        }
+      }
+
+      // 2. Select containers and all exercise/main-item divs
+      const mainItems = document.querySelectorAll('.main-item');
+      const dustbin = document.querySelector("footer");
+      const displayshelf = document.querySelector("main");
+
+      // 3. Loop through saved hidden list and move matching items to footer on load
+      noshowlist.forEach(hiddenText => {
+        mainItems.forEach(div => {
+          const targetEl = div.querySelector(".ex-sent.first-child.t.no-aq.sents");
+          if (targetEl) {
+            let egtext = targetEl.innerText;
+            egtext = egtext.replaceAll("\n", "").replace(/\s+/g, " ").trim();
+            if (egtext === hiddenText) {
+              dustbin.appendChild(div);
+            }
+          }
+        });
+      });
+
+      // 4. Attach close/restore buttons to each main-item
+      mainItems.forEach(function (mainitemDiv) {
+        const btn = document.createElement('button');
+        btn.className = "close-btn";
+
+        const targetEl = mainitemDiv.querySelector(".ex-sent.first-child.t.no-aq.sents");
+        let egtext = "";
+        if (targetEl) {
+          egtext = targetEl.innerText.replaceAll("\n", "").replace(/\s+/g, " ").trim();
+        }
+
+        // Set initial button text based on whether it's already hidden
+        if (noshowlist.includes(egtext)) {
+          btn.innerText = "+";
+        } else {
+          btn.innerText = "×";
+        }
+
+        btn.addEventListener('click', function () {
+          if (!targetEl) return;
+
+          if (btn.innerText === "×") {
+            // Move to footer and save to noshowlist
+            dustbin.appendChild(mainitemDiv);
+            if (!noshowlist.includes(egtext)) {
+              noshowlist.push(egtext);
+            }
+            localStorage.setItem("noshowlist", JSON.stringify(noshowlist));
+            btn.innerText = "+";
+          } else {
+            // Move back to main shelf and remove from noshowlist
+            
+            visibledivs=displayshelf.querySelectorAll("div.main-item")
+            if (visibledivs.length==0){
+              console.log("visibledivs.length==0")
+              displayshelf.appendChild(mainitemDiv);
+            }else{
+              target_id=mainitemDiv.dataset.id;
+              console.log(target_id)
+              for (let i = 0; i < visibledivs.length; i++) {
+                  const currentItem = visibledivs[i];
+                  // Get the value of the data-id attribute (e.g., data-id="006")
+                  const dataId = currentItem.dataset.id;
+
+                  // Compare dataId with target_id
+                  if (dataId > target_id) {
+                    console.log("move before")
+                    currentItem.before(mainitemDiv);
+                    break
+                  }
+              }
+            }
+            
+            noshowlist = noshowlist.filter(item => item !== egtext);
+            localStorage.setItem("noshowlist", JSON.stringify(noshowlist));
+            btn.innerText = "×";
+          }
+        });
+
+        // Append button inside the loop correctly
+        mainitemDiv.appendChild(btn);
+      });
+    };
+
+    function restoreall() {
+      const displayshelf = document.querySelector("main");
+      document.querySelectorAll("div.main-item").forEach(div => {
+        displayshelf.appendChild(div);
+        // Reset buttons if they exist
+        const btn = div.querySelector(".close-btn");
+        if (btn) btn.innerText = "×";
+      });
+      localStorage.removeItem("noshowlist");
+    }
+
+    function showhidedustbin() {
+      document.querySelector("footer").classList.toggle("active")
+      btt = document.getElementById('ShowHideDustbin')
+      if (btt.innerText == "Show Dustbin") {
+        btt.innerText = "Hide Dustbin";
+      } else {
+        btt.innerText = "Show Dustbin";
+      }
+    }
+  </script>
+</head>
+<body>
+<div class="main-item" data-id="001">
+<span class="dtText">to heat and then cool (a material, such as steel or glass) usually for softening and making less brittle</span>
+<span class="ex-sent first-child t has-aq sents">Each bar, with its intricate twists, bevels and turns, had to be shaped individually. This shaping made some parts of the bars brittle … . To restore their flexibility, all the bars had to be <span class="mwtwi">annealed</span> by heating, and then rapidly cooling them.</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Ivars Peterson</span></span></span>
+<input name="annealed" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈnēl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/anneal01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="002">
+<span class="dtText">to cause two complementary strands of nucleic acid (such as DNA or RNA) to join by hydrogen bonding</span>
+<span class="ex-sent first-child t has-aq sents">During repair of DNA double-strand breaks, cells must accurately <span class="mwtwi">anneal</span> broken strands …</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Seiji N. Sugiman-Marangos et al.</span></span></span>
+<input name="anneal" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈnēl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/anneal01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="003">
+<span class="dtText">to induce the binding of a genetic primer (see <span class="text-uppercase">primer</span> <span class="text-lowercase">entry</span> 2 <span class="text-lowercase">sense 3</span>) to a complementary single-stranded nucleic acid by slowly cooling single strands obtained from the heating and separation of double-stranded DNA or RNA </span>
+<span class="ex-sent first-child t has-aq sents">The primers are <span class="mwtwi">annealed</span> to the single strands when the local temperature is reduced to between 50 and 65 C.    </span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Andrew J. DeMello</span> </span> </span>
+<input name="annealed" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈnēl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/anneal01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="004">
+<span class="dtText">to pair with a complementary strand of nucleic acid</span>
+<span class="ex-sent first-child t has-aq sents">A microRNA molecule can <span class="mwtwi">anneal</span> to a messenger RNA (mRNA) containing a nucleotide sequence that complements the sequence of the microRNA …</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Carlo M. Croce</span></span></span>
+<input name="anneal" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈnēl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/anneal01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="005">
+<span class="dtText">to bind to a complementary single-stranded nucleic acid during a process of heating and cooling </span>
+<span class="ex-sent first-child t has-aq sents">Site-specific primers, designed to complement the base pairs of the DNA region flanking the target, <span class="mwtwi">anneal</span> to these regions.    </span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Norman Arnhelm and Corey H. Levenson</span> </span> </span>
+<input name="anneal" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈnēl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/anneal01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="006">
+<span class="dtText"><span class="text-uppercase">strengthen</span>, <span class="text-uppercase">toughen</span></span>
+<span class="ex-sent first-child t has-aq sents">Mildred at least, is capable of love. In Veda, love has been <span class="mwtwi">annealed</span> to a hard diamond of ambition.</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Stephen King</span></span></span>
+<input name="annealed" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈnēl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/anneal01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="007">
+<span class="dtText">in trust as an escrow</span>
+<span class="ex-sent first-child t no-aq sents">had $1000 <em class="mw_t_it">in escrow</em> to pay taxes</span>
+<input name="in escrow" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈe-ˌskrō</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/escrow01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="008">
+<span class="dtText">a remission of sins pronounced by a priest (as in the sacrament of reconciliation) </span>
+<span class="ex-sent first-child t has-aq sents">The rite of confessing one's sins to a priest and receiving <span class="mwtwi">absolution</span> … is also recognized as a sacrament in the Anglican and Orthodox Christian traditions.    </span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Peter Steinfels</span> </span> </span>
+<input name="absolution" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌab-sə-ˈlü-shən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/absolu05.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="009">
+<span class="dtText">injury or death of tissue (as of the heart or lungs) resulting from inadequate blood supply especially as a result of obstruction of the local circulation by a thrombus or embolus <strong class="mw_t_bc">: </strong>the process of forming an infarct</span>
+<span class="ex-sent first-child t has-aq sents">In myocardial <span class="mwtwi">infarction</span> a coronary artery becomes obstructed and this leads to irreversible damage and necrosis of the heart tissue.</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Nicholas C. Price et al.</span></span></span>
+<input name="infarction" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">in-ˈfärk-shən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/i/infarc03.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="010">
+<span class="dtText">increase in bulk (as by thickening of muscle fibers) without multiplication of parts </span>
+<span class="ex-sent first-child t no-aq sents">cardiac <span class="mwtwi">hypertrophy</span> </span>
+<input name="hypertrophy" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">hī-ˈpər-trə-fē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/h/hypert11.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="011">
+<span class="dtText">exaggerated growth or complexity</span>
+<span class="ex-sent first-child t no-aq sents">economic <span class="mwtwi">hypertrophy</span></span>
+<input name="hypertrophy" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">hī-ˈpər-trə-fē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/h/hypert11.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="012">
+<span class="dtText">tending to increase the excretion of urine</span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><span class="mwtwi">diuretic</span> drugs</span></span>
+<input name="diuretic" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌdī-yə-ˈre-tik</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/d/diuret01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="013">
+<span class="dtText">of, relating to, or produced by a glomerulus</span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><span class="mwtwi">glomerular</span> nephritis</span></span>
+<input name="glomerular" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">glə-ˈmer-(y)ə-lər</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/g/glomer01.mp3"></audio>
+</div>
+</div>
+
+<main>
+</main>
+<div id="controlpanel">
+<button id="ShowHideDustbin" onclick="showhidedustbin()">Show Dustbin</button>
+</div>
+<footer>
+</footer>
+</body>

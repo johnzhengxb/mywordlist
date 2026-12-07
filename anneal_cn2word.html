@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=0.8" name="viewport"/>
+<style class="audio-player">
+
+   html, body {
+        
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    .audio-card {
+            display:block;
+            width: 440px;
+            margin:12px 12px;
+            padding:0px 0px;
+            }
+
+    button.custom-play-btn {
+                height: 40px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 8px 8px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+
+        span.pr {
+            display:none;
+        }
+</style>
+<script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.getElementsByClassName("pr")[0].style.display="inline";
+          } else {
+            audio.pause();
+            // btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          //btn.textContent = '▶ Play';
+        });
+      });
+    });
+</script>
+<style class="TextInput">
+        /* Select the text box */
+        div.page-item {
+            width: 400px;
+        }
+
+        label[for="username"] {
+            border-radius:8px;
+            display:block;
+            width: 400px;
+            margin:12px 16px;
+            padding: 12px 16px;
+            font-size: 1.5rem;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;;            
+            overflow-wrap: normal;
+            background-color: beige;
+        }
+
+        hr {
+            margin-right: 12px;
+            margin-left:12px;
+            width: 440px;
+        }
+
+        input[type="text"] {
+            display:block;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;;            
+            width: 100%;
+            max-width: 400px;
+            margin:12px 16px;
+            padding: 12px 16px;
+            font-size: 1.5rem;
+            font-family: inherit;
+            color: #1e293b;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1; /* Soft gray border */
+            border-radius: 8px;        /* Modern rounded corners */
+            outline: none;
+            transition: all 0.15s ease-in-out; /* Smooth transition for focus effects */
+        }
+
+        input.correct {
+            background-color: aquamarine;
+            transition:none;
+        }
+        /* Modern focus state (glow/border color change) */
+        input[type="text"]:focus {
+            border-color: #3b82f6;     /* Vibrant modern blue */
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); /* Soft outer glow */
+        }
+
+        /* Placeholder styling */
+        input[type="text"]::placeholder {
+            color: #94a3b8;
+        }
+</style>
+<script class="checkSpelling">
+    document.addEventListener("DOMContentLoaded", () => {
+        // Select all inputs once and loop through them
+        document.querySelectorAll('input').forEach(inputField => {
+            inputField.addEventListener('input', (event) => {
+                const field = event.target;
+                // Compare value to name and toggle the "correct" class
+                const cleanWord = field.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                if (field.value.toLowerCase() ===cleanWord.toLowerCase()) {
+                    field.classList.add("correct");
+                    field.value=field.name
+                } else {
+                    field.classList.remove("correct");
+                }
+            });
+        });
+    });
+    
+    document.addEventListener("DOMContentLoaded", () => {
+    // Collect all input elements into an array for easy index tracking
+    const inputs = Array.from(document.querySelectorAll('input'));
+
+    inputs.forEach((inputField, index) => {
+        inputField.addEventListener('keydown', (event) => {
+            // Check if the pressed key is "Enter"
+            if (event.ctrlKey && event.key === 'Enter') {
+                event.preventDefault(); 
+                inputField.value=inputField.name
+                inputField.classList.add("correct")
+            }else{
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevents accidental form submission
+                // Find the next input in the array and focus it
+                const nextInput = inputs[index + 1];
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+            }
+
+
+        });
+    });
+
+
+    });
+</script>
+</head>
+<body>
+<div class="main-container page-item">
+<label for="username">使（金属、玻璃）退火</label>
+<input class="target" name="anneal" placeholder="a" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈnēl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/anneal01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（在达成某种条件之前将钱款或财产交由第三方保管的）有待完成条件的合同（或契据）</label>
+<input class="target" name="escrow" placeholder="e" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈe-ˌskrō</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/escrow01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（用于支撑的）支柱，杆</label>
+<input class="target" name="stanchion" placeholder="s" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈstan-chən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/stanch02.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（尤指基督教中的）赦罪，解罪;宽恕</label>
+<input class="target" name="absolution" placeholder="a" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌab-sə-ˈlü-shən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/absolu05.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">心肌的</label>
+<input class="target" name="myocardial" placeholder="m" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌmī-ə-ˈkär-dē-əm</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/m/myocar02.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（组织）梗塞</label>
+<input class="target" name="infarction" placeholder="i" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">in-ˈfärk-shən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/i/infarc03.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（肌肉）肥大，肥厚</label>
+<input class="target" name="hypertrophy" placeholder="h" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">hī-ˈpər-trə-fē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/h/hypert11.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">心律不齐，心律失常</label>
+<input class="target" name="arrhythmia" placeholder="a" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ā-ˈrit͟h-mē-ə</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/arrhyt01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">局部缺血的</label>
+<input class="target" name="ischemic" placeholder="i" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">i-ˈskē-mē-ə</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/i/ischem01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">肾病</label>
+<input class="target" name="nephropathy" placeholder="n" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ni-ˈfrä-pə-thē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/n/nephro04.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">蛋白尿症</label>
+<input class="target" name="proteinuria" placeholder="p" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌprō-tə-ˈnu̇r-ē-ə</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/protei06.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">主动脉的</label>
+<input class="target" name="aortic" placeholder="a" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ā-ˈȯr-tə</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/aorta001.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">动脉粥样硬化（症）</label>
+<input class="target" name="atherosclerosis" placeholder="a" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌa-thə-ˌrō-sklə-ˈrō-səs</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/athero05.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">利尿剂</label>
+<input class="target" name="diuretic" placeholder="d" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌdī-yə-ˈre-tik</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/d/diuret01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">甘油三酯</label>
+<input class="target" name="triglyceride" placeholder="t" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">(ˌ)trī-ˈgli-sə-ˌrīd</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/trigly01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">血红蛋白（haemoglobin的美式拼写）</label>
+<input class="target" name="hemoglobin" placeholder="h" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈhē-mə-ˌglō-bən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/h/hemogl01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">心电图</label>
+<input class="target" name="electrocardiogram" placeholder="e" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">i-ˌlek-trō-ˈkär-dē-ə-ˌgram</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/electr15.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">心脏超音波检查</label>
+<input class="target" name="echocardiogram" placeholder="e" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌe-kō-ˈkär-dē-ə-ˌgram</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/echoca01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（身体内通道或孔口）狭窄;变窄</label>
+<input class="target" name="stenosis" placeholder="s" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">stə-ˈnō-səs</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/stenos02.mp3"></audio>
+</div>
+</div>
+</body>
