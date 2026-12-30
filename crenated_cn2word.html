@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=0.8" name="viewport"/>
+<style class="audio-player">
+
+   html, body {
+        
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    .audio-card {
+            display:block;
+            width: 440px;
+            margin:12px 12px;
+            padding:0px 0px;
+            }
+
+    button.custom-play-btn {
+                height: 40px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 8px 8px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+
+        span.pr {
+            display:none;
+        }
+</style>
+<script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.getElementsByClassName("pr")[0].style.display="inline";
+          } else {
+            audio.pause();
+            // btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          //btn.textContent = '▶ Play';
+        });
+      });
+    });
+</script>
+<style class="TextInput">
+        /* Select the text box */
+        div.page-item {
+            width: 400px;
+        }
+
+        label[for="username"] {
+            border-radius:8px;
+            display:block;
+            width: 400px;
+            margin:12px 16px;
+            padding: 12px 16px;
+            font-size: 1.5rem;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;;            
+            overflow-wrap: normal;
+            background-color: beige;
+        }
+
+        hr {
+            margin-right: 12px;
+            margin-left:12px;
+            width: 440px;
+        }
+
+        input[type="text"] {
+            display:block;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;;            
+            width: 100%;
+            max-width: 400px;
+            margin:12px 16px;
+            padding: 12px 16px;
+            font-size: 1.5rem;
+            font-family: inherit;
+            color: #1e293b;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1; /* Soft gray border */
+            border-radius: 8px;        /* Modern rounded corners */
+            outline: none;
+            transition: all 0.15s ease-in-out; /* Smooth transition for focus effects */
+        }
+
+        input.correct {
+            background-color: aquamarine;
+            transition:none;
+        }
+        /* Modern focus state (glow/border color change) */
+        input[type="text"]:focus {
+            border-color: #3b82f6;     /* Vibrant modern blue */
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); /* Soft outer glow */
+        }
+
+        /* Placeholder styling */
+        input[type="text"]::placeholder {
+            color: #94a3b8;
+        }
+</style>
+<script class="checkSpelling">
+    document.addEventListener("DOMContentLoaded", () => {
+        // Select all inputs once and loop through them
+        document.querySelectorAll('input').forEach(inputField => {
+            inputField.addEventListener('input', (event) => {
+                const field = event.target;
+                // Compare value to name and toggle the "correct" class
+                const cleanWord = field.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                if (field.value.toLowerCase() ===cleanWord.toLowerCase()) {
+                    field.classList.add("correct");
+                    field.value=field.name
+                } else {
+                    field.classList.remove("correct");
+                }
+            });
+        });
+    });
+    
+    document.addEventListener("DOMContentLoaded", () => {
+    // Collect all input elements into an array for easy index tracking
+    const inputs = Array.from(document.querySelectorAll('input'));
+
+    inputs.forEach((inputField, index) => {
+        inputField.addEventListener('keydown', (event) => {
+            // Check if the pressed key is "Enter"
+            if (event.ctrlKey && event.key === 'Enter') {
+                event.preventDefault(); 
+                inputField.value=inputField.name
+                inputField.classList.add("correct")
+            }else{
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevents accidental form submission
+                // Find the next input in the array and focus it
+                const nextInput = inputs[index + 1];
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+            }
+
+
+        });
+    });
+
+
+    });
+</script>
+</head>
+<body>
+<div class="main-container page-item">
+<label for="username">删去;抹去;勾销</label>
+<input class="target" name="expunge" placeholder="e" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ik-ˈspənj</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/expung01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">崇拜偶像的</label>
+<input class="target" name="idolatrous" placeholder="i" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ī-ˈdä-lə-trəs</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/i/idolat02.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（产于澳大利亚的）鸸鹋</label>
+<input class="target" name="emu" placeholder="e" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈē-(ˌ)myü</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/emu00001.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（两种语言混在一起的）混杂语言，洋泾浜语</label>
+<input class="target" name="pidgin" placeholder="p" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈpi-jən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/pidgin01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">板球（运动）</label>
+<input class="target" name="cricket" placeholder="c" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈkri-kət</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cricke01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（表演娱乐节目或推销商品时说的）顺口溜，连续不间断的说词</label>
+<input class="target" name="patter" placeholder="p" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈpa-tər</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/patter01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">使（纸或树叶等）沙沙作响，使发出轻轻的摩擦声;使沙沙作响地移动</label>
+<input class="target" name="rustle" placeholder="r" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈrə-səl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/r/rustle01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">餐馆;饮食店</label>
+<input class="target" name="eateries" placeholder="e" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈē-tə-rē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/eatery01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">藏红花粉（用于给食物增色提味）</label>
+<input class="target" name="saffron" placeholder="s" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈsa-ˌfrän</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/saffr01m.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">大声（或吵闹）地抱怨，大声地要求</label>
+<input class="target" name="clamor" placeholder="c" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈkla-mər</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/clamor01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（水、风、烟等）起漩涡，旋转</label>
+<input class="target" name="eddy" placeholder="e" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈe-dē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/eddy0001.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">有趣的，迷人的</label>
+<input class="target" name="beguiling" placeholder="b" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">bi-ˈgī-liŋ</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/b/beguiling_1.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（常指有音乐演出的）晚会</label>
+<input class="target" name="soirees" placeholder="s" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">swä-ˈrā</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/soiree01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（南非）狐獴</label>
+<input class="target" name="meerkat" placeholder="m" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈmir-ˌkat</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/m/meerka01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（一些动物突出的）口鼻部</label>
+<input class="target" name="snout" placeholder="s" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈsnau̇t</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/snout001.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">海姆利克急救法</label>
+<input class="target" name="Heimlich" placeholder="H" type="text"/>
+</div>
+<div class="main-container page-item">
+<label for="username">边缘系统的</label>
+<input class="target" name="limbic" placeholder="l" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈlim-bik</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/l/limbic01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">下丘脑（大脑的一个小部分，位于丘脑下面，控制体温、荷尔蒙分泌等）</label>
+<input class="target" name="hypothalamus" placeholder="h" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌhī-pō-ˈtha-lə-məs</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/h/hypoth02.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（尤指与许多人发生性关系的女性）令人厌恶的人</label>
+<input class="target" name="skank" placeholder="s" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈskaŋk</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/skank01v.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">诡计;计策</label>
+<input class="target" name="ruse" placeholder="r" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈrüs</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/r/ruse0001.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">岩石叶理化</label>
+<input class="target" name="foliation" placeholder="f" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌfō-lē-ˈā-shən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/f/foliat03.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（妇女穿低胸服时露出的）乳沟</label>
+<input class="target" name="cleavage" placeholder="c" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈklē-vij</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cleava02.mp3"></audio>
+</div>
+</div>
+</body>
