@@ -1,0 +1,601 @@
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=2.0" name="viewport"/>
+<link href="favicon.png" rel="icon" type="image/png"/>
+<title>My Wordlist</title>
+<style class="audio-player">
+
+   html, body {
+        
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    .audio-card {
+            display:block;
+            width: 400px;
+            margin:12px 0px;
+            margin-bottom: 2px;
+            padding:0px 0px;
+            }
+
+    button.custom-play-btn {
+                height: 40px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 4px 4px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+
+        span.pr {
+            display:none;
+        }
+</style>
+<script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.getElementsByClassName("pr")[0].style.display="inline";
+          } else {
+            audio.pause();
+            // btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          //btn.textContent = '▶ Play';
+        });
+      });
+    });
+</script>
+<style class="dustbin">
+    footer {
+
+      width: 500px;
+      display: none;
+    }
+
+    footer.active {
+      display: block;
+    }
+
+    /* 1. Make sure the div is positioned relative so children can absolute-position inside it */
+    .main-item {
+      position: relative;
+      border: 2px solid #ccc;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 8px;
+      min-height: 80px;
+    }
+
+    /* 2. Style and position the close button at the bottom-right corner */
+    .close-btn {
+      position: absolute;
+      bottom: 15px;
+      right: 10px;
+      font-size: 0.5rem;
+      background-color: #9d97a1;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 14px;
+      height: 30px;
+    }
+
+    .close-btn:hover {
+      background-color: #cc0000;
+    }
+</style>
+<style class="TextInput">
+    input[type="text"] {
+      display: block;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+      ;
+      width: 100%;
+      max-width: 400px;
+
+      padding: 4px 4px;
+      padding-bottom: 6px;
+      padding-left: 0.5rem;
+      font-size: 1.5rem;
+      font-family: inherit;
+      color: #1e293b;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      /* Soft gray border */
+      border-radius: 8px;
+      /* Modern rounded corners */
+      outline: none;
+      transition: all 0.15s ease-in-out;
+      /* Smooth transition for focus effects */
+    }
+
+    input.correct {
+      background-color: aquamarine;
+      transition: none;
+    }
+
+    /* Modern focus state (glow/border color change) */
+    input[type="text"]:focus {
+      border-color: #3b82f6;
+      /* Vibrant modern blue */
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+      /* Soft outer glow */
+    }
+
+    /* Placeholder styling */
+    input[type="text"]::placeholder {
+      color: #94a3b8;
+    }
+  </style>
+<style>
+    body {
+      font-family: "Microsoft Yahei";
+      width: 480px;
+    }
+
+    span.ex-sent {
+      display: block;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+      line-height: 1.8rem;
+    }
+
+    span.dtText::before {
+      content: '🔗';
+      font-size: 0.8rem
+    }
+
+    span.dtText {
+      color: darkblue;
+    }
+
+    span.mwtwi {
+      text-decoration: underline green;
+      text-underline-offset: 6px;
+      color: rgba(0, 128, 0, 0);
+      display: inline-block;
+    }
+
+    span.mwtwi.show {
+      color: rgba(0, 128, 0, 1);
+    }
+
+    span.mwtwi::first-letter {
+      color: green !important;
+    }
+
+    div.main-item {
+      width: 480px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+      $("span.mwtwi").click(function () {
+        $(this).toggleClass("show")
+      });
+    });
+  </script>
+<script class="checkSpelling">
+    document.addEventListener("DOMContentLoaded", () => {
+      // Select all inputs once and loop through them
+      document.querySelectorAll('input').forEach(inputField => {
+        inputField.addEventListener('input', (event) => {
+          const field = event.target;
+          // Compare value to name and toggle the "correct" class
+          const cleanWord = field.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (field.value.toLowerCase() === cleanWord.toLowerCase()) {
+            field.classList.add("correct");
+            field.value = field.name
+          } else {
+            field.classList.remove("correct");
+          }
+        });
+      });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Collect all input elements into an array for easy index tracking
+      const inputs = Array.from(document.querySelectorAll('input'));
+
+      inputs.forEach((inputField, index) => {
+        inputField.addEventListener('keydown', (event) => {
+          // Check if the pressed key is "Enter"
+          if (event.ctrlKey && event.key === 'Enter') {
+            event.preventDefault();
+            inputField.value = inputField.name
+            inputField.classList.add("correct")
+          } else {
+            if (event.key === 'Enter') {
+              event.preventDefault(); // Prevents accidental form submission
+              // Find the next input in the array and focus it
+              const nextInput = inputs[index + 1];
+              if (nextInput) {
+                nextInput.focus();
+              }
+            }
+          }
+
+
+        });
+      });
+    });
+  </script>
+<script class="dustbin">
+    window.onload = function () {
+      // 1. Initialize noshowlist using 'let' so it can be reassigned
+      let noshowlist = [];
+      let savedNote = localStorage.getItem("noshowlist");
+
+      if (savedNote) {
+        try {
+          noshowlist = JSON.parse(savedNote);
+        } catch (e) {
+          console.error("Failed to parse noshowlist from localStorage", e);
+        }
+      }
+
+      // 2. Select containers and all exercise/main-item divs
+      const mainItems = document.querySelectorAll('.main-item');
+      const dustbin = document.querySelector("footer");
+      const displayshelf = document.querySelector("main");
+
+      // 3. Loop through saved hidden list and move matching items to footer on load
+      noshowlist.forEach(hiddenText => {
+        mainItems.forEach(div => {
+          const targetEl = div.querySelector(".ex-sent.first-child.t.no-aq.sents");
+          if (targetEl) {
+            let egtext = targetEl.innerText;
+            egtext = egtext.replaceAll("\n", "").replace(/\s+/g, " ").trim();
+            if (egtext === hiddenText) {
+              dustbin.appendChild(div);
+            }
+          }
+        });
+      });
+
+      // 4. Attach close/restore buttons to each main-item
+      mainItems.forEach(function (mainitemDiv) {
+        const btn = document.createElement('button');
+        btn.className = "close-btn";
+
+        const targetEl = mainitemDiv.querySelector(".ex-sent.first-child.t.no-aq.sents");
+        let egtext = "";
+        if (targetEl) {
+          egtext = targetEl.innerText.replaceAll("\n", "").replace(/\s+/g, " ").trim();
+        }
+
+        // Set initial button text based on whether it's already hidden
+        if (noshowlist.includes(egtext)) {
+          btn.innerText = "+";
+        } else {
+          btn.innerText = "×";
+        }
+
+        btn.addEventListener('click', function () {
+          if (!targetEl) return;
+
+          if (btn.innerText === "×") {
+            // Move to footer and save to noshowlist
+            dustbin.appendChild(mainitemDiv);
+            if (!noshowlist.includes(egtext)) {
+              noshowlist.push(egtext);
+            }
+            localStorage.setItem("noshowlist", JSON.stringify(noshowlist));
+            btn.innerText = "+";
+          } else {
+            // Move back to main shelf and remove from noshowlist
+            
+            visibledivs=displayshelf.querySelectorAll("div.main-item")
+            if (visibledivs.length==0){
+              console.log("visibledivs.length==0")
+              displayshelf.appendChild(mainitemDiv);
+            }else{
+              target_id=mainitemDiv.dataset.id;
+              console.log(target_id)
+              for (let i = 0; i < visibledivs.length; i++) {
+                  const currentItem = visibledivs[i];
+                  // Get the value of the data-id attribute (e.g., data-id="006")
+                  const dataId = currentItem.dataset.id;
+
+                  // Compare dataId with target_id
+                  if (dataId > target_id) {
+                    console.log("move before")
+                    currentItem.before(mainitemDiv);
+                    break
+                  }
+              }
+            }
+            
+            noshowlist = noshowlist.filter(item => item !== egtext);
+            localStorage.setItem("noshowlist", JSON.stringify(noshowlist));
+            btn.innerText = "×";
+          }
+        });
+
+        // Append button inside the loop correctly
+        mainitemDiv.appendChild(btn);
+      });
+    };
+
+    function restoreall() {
+      const displayshelf = document.querySelector("main");
+      document.querySelectorAll("div.main-item").forEach(div => {
+        displayshelf.appendChild(div);
+        // Reset buttons if they exist
+        const btn = div.querySelector(".close-btn");
+        if (btn) btn.innerText = "×";
+      });
+      localStorage.removeItem("noshowlist");
+    }
+
+    function showhidedustbin() {
+      document.querySelector("footer").classList.toggle("active")
+      btt = document.getElementById('ShowHideDustbin')
+      if (btt.innerText == "Show Dustbin") {
+        btt.innerText = "Hide Dustbin";
+      } else {
+        btt.innerText = "Show Dustbin";
+      }
+    }
+  </script>
+</head>
+<body>
+<div class="main-item" data-id="001">
+<span class="dtText">one who attends or assists a leader <strong class="mw_t_bc">: </strong><span class="text-uppercase">follower</span></span>
+<span class="ex-sent first-child t no-aq sents">The mayor dined with a few of his <span class="mwtwi">acolytes</span>.</span>
+<input name="acolytes" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈa-kə-ˌlīt</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/acolyt01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="002">
+<span class="dtText">of, relating to, having, or being the property that a given mathematical operation and set have when the result obtained using any two elements of the set with the operation does not differ with the order in which the elements are used</span>
+<span class="ex-sent first-child t no-aq sents">a <span class="mwtwi">commutative</span> group</span>
+<input name="commutative" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kə-ˈmyü-tə-tiv</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/commut04.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="003">
+<span class="dtText">to cause to heel over</span>
+<span class="ex-sent first-child t no-aq sents">High waves <span class="mwtwi">careened</span> the boat.</span>
+<input name="careened" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kə-ˈrēn</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/careen01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="004">
+<span class="dtText"><span class="text-uppercase">career</span></span>
+<span class="ex-sent first-child t no-aq sents">The car <span class="mwtwi">careened</span> down the hill.</span>
+<input name="careened" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kə-ˈrēn</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/careen01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="005">
+<span class="dtText">to sway from side to side <strong class="mw_t_bc">: </strong><span class="text-uppercase">lurch</span></span>
+<span class="ex-sent first-child t has-aq sents">a <span class="mwtwi">careening</span> carriage being pulled wildly … by a team of runaway horses</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— J. P. Getty</span></span></span>
+<input name="careening" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kə-ˈrēn</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/careen01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="006">
+<span class="dtText">a debased, distorted, or grossly inferior imitation</span>
+<span class="ex-sent first-child t no-aq sents">a <span class="mwtwi">travesty</span> of justice</span>
+<input name="travesty" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈtra-və-stē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/traves01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="007">
+<span class="dtText"><span class="text-uppercase">falsify</span></span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><em class="mw_t_it">fudged</em> the figures</span></span>
+<input name="fudged" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈfəj</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/f/fudge001.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="008">
+<span class="dtText">to fail to come to grips with <strong class="mw_t_bc">: </strong><span class="text-uppercase">dodge</span></span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><em class="mw_t_it">fudged</em> the issue</span></span>
+<input name="fudged" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈfəj</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/f/fudge001.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="009">
+<span class="dtText"><span class="text-uppercase">cheat</span> </span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><em class="mw_t_it">fudging</em> on an exam</span> </span>
+<input name="fudging" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈfəj</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/f/fudge001.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="010">
+<span class="dtText">to exceed the proper bounds or limits of something</span>
+<span class="ex-sent first-child t has-aq sents">feel that the author has <em class="mw_t_it">fudged</em> a little on the … rules for crime fiction</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="source"> — <em class="mw_t_it">Newsweek</em></span></span></span>
+<input name="fudged" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈfəj</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/f/fudge001.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="011">
+<span class="dtText">to avoid commitment <strong class="mw_t_bc">: </strong><span class="text-uppercase">hedge</span></span>
+<span class="ex-sent first-child t has-aq sents">the government's tendency to <span class="mwtwi">fudge</span> on delicate matters of policy</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Claire Sterling</span></span></span>
+<input name="fudge" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈfəj</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/f/fudge001.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="012">
+<span class="dtText">a usually firm to brittle, golden-brown to dark brown substance that has a sweet, nutty, buttery, or bitter flavor, is obtained by heating sugar at high temperature, and used especially as a coloring and flavoring agent</span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><span class="mwtwi">Caramel</span> is an ingredient in many candies.</span></span>
+<input name="Caramel" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈkär-məl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/carame01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="013">
+<span class="dtText">a firm, chewy, usually caramel-flavored candy made with sugar, cream, corn syrup, and butter</span>
+<span class="ex-sent first-child t no-aq sents">a bag of <span class="mwtwi">caramels</span></span>
+<input name="caramels" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈkär-məl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/carame01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="014">
+<span class="dtText">the action of binding or tying</span>
+<span class="ex-sent first-child t no-aq sents">the <span class="mwtwi">ligature</span> of an artery</span>
+<input name="ligature" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈli-gə-ˌchu̇r</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/l/ligatu01.mp3"></audio>
+</div>
+</div><div class="main-item" data-id="015">
+<span class="dtText">something that unites or connects <strong class="mw_t_bc">: </strong><span class="text-uppercase">bond</span></span>
+<span class="ex-sent first-child t has-aq sents">having no <span class="mwtwi">ligature</span> of race or family affection to bind them together</span><span class="ex-sent aq has-aq sents"><span class="aq"><span class="auth">— Horace Bushnell</span></span></span>
+<input name="ligature" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈli-gə-ˌchu̇r</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/l/ligatu01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="016">
+<span class="dtText">a large quantity</span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><span class="mwtwi">bushels</span> of money</span></span>
+<input name="bushels" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈbu̇-shəl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/b/bushel01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="017">
+<span class="dtText">characterized by ebullience <strong class="mw_t_bc">: </strong>having or showing liveliness and enthusiasm</span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><span class="mwtwi">ebullient</span> performers</span></span>
+<input name="ebullient" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">i-ˈbu̇l-yənt</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/ebulli04.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="018">
+<span class="dtText">bitterly severe</span>
+<span class="ex-sent first-child t no-aq sents">a <span class="mwtwi">scathing</span> condemnation</span>
+<input name="scathing" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈskā-ṯẖiŋ</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/scathi01.mp3"></audio>
+</div>
+</div>
+<div class="main-item" data-id="019">
+<span class="dtText">relating to, composed of, or found in alluvium</span>
+<span class="ex-sent first-child t no-aq sents"><span class="mw_t_sp"><span class="mwtwi">alluvial</span> soil</span></span>
+<input name="alluvial" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈlü-vē-əl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/alluvi01.mp3"></audio>
+</div>
+</div>
+
+<main>
+</main>
+<div id="controlpanel">
+<button id="ShowHideDustbin" onclick="showhidedustbin()">Show Dustbin</button>
+</div>
+<footer>
+</footer>
+</body>

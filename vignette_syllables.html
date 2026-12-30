@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=0.8" name="viewport"/>
+<head>
+<script class="hotkeys">
+   // Add HotKeys;
+        function AddHotKeys() {
+                document.addEventListener('keydown', function(event) {
+                // Check if Ctrl (or Cmd on Mac) and the 's' key are pressed
+                if (event.key === 'Enter') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.getElementById('next-btn').click(); // Trigger the button click
+                }
+
+                if (event.key === 'ArrowRight') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.getElementById('next-btn').click(); // Trigger the button click
+                }
+
+                if (event.key === 'ArrowLeft') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.getElementById('prev-btn').click(); // Trigger the button click
+                }
+
+                if (event.key === ' ') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.querySelector("div.main-container.page-item.active").getElementsByClassName("custom-play-btn")[0].click();
+                }
+                });
+                console.log ("hotkey assigned")
+        }
+
+        document.addEventListener('DOMContentLoaded', AddHotKeys())
+  </script>
+<style class="audio-player">
+
+   html, body {
+        overflow-y:scroll !important; /* Keep vertical scrolling bar*/
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    .audio-card {
+                    display: flex;
+                    align-items: center;
+                    gap: 1px;
+                    margin-bottom: 12px;
+                    margin-top: 12px;
+                    padding: 1px 1px;
+                    border-radius: 12px;
+                    max-width: 100%;
+            }
+
+        button.custom-play-btn {
+                height: 60px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 8px 8px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+
+        span.pr {
+            display:none;
+        }
+</style>
+<style>
+
+    div.phonetics-syllables-entry {
+        display: none;
+    }
+
+    /* Optional basic styling for buttons */
+    .word-syllables-entry {
+        display: flex;
+        gap: 2px; 
+        border-radius: 8px;
+        background-color: rgb(25, 39, 39);
+        padding-left: 2rem;
+    }
+    .word-syllables-entry button {
+            border-radius: 6px;
+            font-size:2rem !important;
+            margin: 10px 0px;
+            padding: 1px 4px;
+            font-size: 16px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background-color: #efe8e8;
+            transition: background-color 0.2s;
+        }
+</style>
+<style class="Pagination">
+   html, body {
+        overflow-y:scroll !important; /* Keep vertical scrolling bar*/
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+    
+    div.pagination-controls {
+        width: 100% !important;
+        font-size: 1 rem !important;
+        position: fixed;
+        bottom: 50px;
+        left: 0;
+        padding-right: 30px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        z-index: 1000; /* Keeps it above other elements */
+     }
+
+   #prev-btn, #next-btn {
+        width: 25%;
+        height: 60px;
+        border-radius: 8px;
+        background-color: darkgreen;
+   }
+
+   #page-indicator {
+        display: inline-block;
+        padding-left: 10%;
+        text-align:center;
+        margin-left: auto;
+        margin-right: auto;
+   }
+
+   #next-btn {
+        margin-left: auto; /* 下一页按钮靠右对齐*/
+   }
+
+   .page-item {
+        display: none;  /* Hide all items by default */
+    }
+
+   .page-item.active {
+        display: block; /* Only show items belonging to the active page */
+        height: 100% !important;
+    }
+  </style>
+<style class="Heading">
+   h1 {
+          width: 100% !important;
+          max-height: fit-content  !important;
+          padding: 2rem !important;
+          margin-bottom: 12px !important;
+          margin-top: 36px !important;
+          font-size: 3rem  !important;
+          background-color: darkgreen;
+          border-radius: 8px;
+        }
+</style>
+<link href="https://merriam-webster.com/assets/mw/dist/compiled/css/style-dsp-redesign-definitions.1f89efcf6947f2d77ef5.css" media="screen" rel="stylesheet"/>
+<link href="https://merriam-webster.com/assets/mw/dist/compiled/css/style-dsp-redesign-definitions-defer.ad5d4ce4a1782dba8842.css" onload="this.onload=null;this.rel='stylesheet'" rel="stylesheet"/>
+<script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.getElementsByClassName("pr")[0].style.display="inline";
+          } else {
+            audio.pause();
+            // btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          //btn.textContent = '▶ Play';
+        });
+      });
+    });
+</script>
+<script class="Syllabification">
+    document.addEventListener('DOMContentLoaded', () => {
+    // 1. Select all buttons inside the specific container
+    
+    const buttons = document.querySelectorAll('.word-syllables-entry button');
+
+    // 2. Loop through each button and track its index position
+    buttons.forEach((button, index) => {
+        button.addEventListener('mousedown', () => {
+            if (button.className === "stress") {
+                button.style.backgroundColor = 'green';
+            } else {
+            // For all other buttons
+                button.style.backgroundColor = 'red';
+            }
+        });
+    });
+    buttons.forEach((button, index) => {
+    button.addEventListener('mouseup', () => {
+            if (button.className === "stress") {
+                button.style.backgroundColor = 'green';
+            } else {
+            // For all other buttons
+                button.style.backgroundColor= "#efe8e8"
+            }
+        });
+    });
+})
+</script>
+<script class="Pagination">
+   document.addEventListener('DOMContentLoaded', () => {
+        const items = document.querySelectorAll('.page-item');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const pageIndicator = document.getElementById('page-indicator');
+
+        let currentPage = 1;
+        const itemsPerPage = 1; // Change this to how many items you want per page
+        const totalPages = Math.ceil(items.length / itemsPerPage);
+
+        function showPage(page) {
+
+
+        if(page>totalPages) {page=1};// 循环
+        currentPage = page;
+
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+
+        items.forEach((item, index) => {
+        if (index >= start && index < end) {
+                item.classList.add('active');
+             //   item.getElementsByTagName("audio")[0].play();
+        } else {
+                item.classList.remove('active');
+        }
+        });
+
+        // Update indicator and button states
+        pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+        }
+
+        prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) showPage(currentPage - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            showPage(currentPage + 1);
+        });
+
+        // Initialize first page view
+        showPage(1);
+
+        });
+  </script>
+</head>
+<body>
+<div class="main-container page-item">
+<h1>vignette</h1>
+<div class="word-syllables-entry">
+<button class="unstress">vi</button>
+<button class="stress">gnette</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">vin-ˈyet</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/v/vignet01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>acolyte</h1>
+<div class="word-syllables-entry">
+<button class="stress">a</button>
+<button class="unstress">co</button>
+<button class="unstress">lyte</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈa-kə-ˌlīt</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/acolyt01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>commutative</h1>
+<div class="word-syllables-entry">
+<button class="unstress">com</button>
+<button class="stress">mu</button>
+<button class="unstress">ta</button>
+<button class="unstress">tive</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kə-ˈmyü-tə-tiv</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/commut04.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>Templars</h1>
+<div class="word-syllables-entry">
+<button class="stress">Tem</button>
+<button class="unstress">plar</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈtem-plər</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/templa01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>overture</h1>
+<div class="word-syllables-entry">
+<button class="stress">over</button>
+<button class="unstress">ture</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈō-vər-ˌchu̇r</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/o/overtu01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>careening</h1>
+<div class="word-syllables-entry">
+<button class="unstress">ca</button>
+<button class="stress">reen</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kə-ˈrēn</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/careen01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>travesty</h1>
+<div class="word-syllables-entry">
+<button class="stress">tra</button>
+<button class="unstress">ves</button>
+<button class="unstress">ty</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈtra-və-stē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/traves01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>guardrail</h1>
+<div class="word-syllables-entry">
+<button class="stress">guard</button>
+<button class="unstress">rail</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈgärd-ˌrāl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/g/guardr01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>fudge</h1>
+</div>
+<div class="main-container page-item">
+<h1>caramel</h1>
+<div class="word-syllables-entry">
+<button class="stress">ca</button>
+<button class="unstress">ra</button>
+<button class="unstress">mel</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈkär-məl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/carame01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>toffee</h1>
+<div class="word-syllables-entry">
+<button class="stress">tof</button>
+<button class="unstress">fee</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈtȯ-fē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/toffee01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>ligature</h1>
+<div class="word-syllables-entry">
+<button class="stress">li</button>
+<button class="unstress">ga</button>
+<button class="unstress">ture</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈli-gə-ˌchu̇r</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/l/ligatu01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>bushel</h1>
+<div class="word-syllables-entry">
+<button class="stress">bus</button>
+<button class="unstress">hel</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈbu̇-shəl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/b/bushel01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>cedilla</h1>
+<div class="word-syllables-entry">
+<button class="unstress">ce</button>
+<button class="stress">dil</button>
+<button class="unstress">la</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">si-ˈdi-lə</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cedill01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>ebullient</h1>
+<div class="word-syllables-entry">
+<button class="unstress">ebul</button>
+<button class="stress">lient</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">i-ˈbu̇l-yənt</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/ebulli04.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>tirade</h1>
+<div class="word-syllables-entry">
+<button class="stress">ti</button>
+<button class="unstress">rade</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈtī-ˌrād</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/tirade01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>scathing</h1>
+<div class="word-syllables-entry">
+<button class="stress">sca</button>
+<button class="unstress">thing</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈskā-ṯẖiŋ</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/scathi01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>arithmancy</h1>
+</div>
+<div class="main-container page-item">
+<h1>alluvial</h1>
+<div class="word-syllables-entry">
+<button class="unstress">al</button>
+<button class="stress">lu</button>
+<button class="unstress">vi</button>
+<button class="unstress">al</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈlü-vē-əl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/alluvi01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>aquifer</h1>
+<div class="word-syllables-entry">
+<button class="stress">aqui</button>
+<button class="unstress">fer</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈa-kwə-fər</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/aquife01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<h1>latex</h1>
+<div class="word-syllables-entry">
+<button class="stress">la</button>
+<button class="unstress">tex</button>
+</div>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈlā-ˌteks</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/l/latex001.mp3"></audio>
+</div>
+</div>
+<div class="pagination-controls col-lg-7 col-xl-8 left-content">
+<button id="prev-btn" type="button">
+   ◀ Previous
+  </button>
+<span id="page-indicator">
+   Page 1 of 3
+  </span>
+<button id="next-btn" type="button">
+   Next ▶
+  </button>
+</div>
+</body>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=0.8" name="viewport"/>
+<style class="audio-player">
+
+   html, body {
+        
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    .audio-card {
+            display:block;
+            width: 440px;
+            margin:12px 12px;
+            padding:0px 0px;
+            }
+
+    button.custom-play-btn {
+                height: 40px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 8px 8px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+
+        span.pr {
+            display:none;
+        }
+</style>
+<script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.getElementsByClassName("pr")[0].style.display="inline";
+          } else {
+            audio.pause();
+            // btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          //btn.textContent = '▶ Play';
+        });
+      });
+    });
+</script>
+<style class="TextInput">
+        /* Select the text box */
+        div.page-item {
+            width: 400px;
+        }
+
+        label[for="username"] {
+            border-radius:8px;
+            display:block;
+            width: 400px;
+            margin:12px 16px;
+            padding: 12px 16px;
+            font-size: 1.5rem;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;;            
+            overflow-wrap: normal;
+            background-color: beige;
+        }
+
+        hr {
+            margin-right: 12px;
+            margin-left:12px;
+            width: 440px;
+        }
+
+        input[type="text"] {
+            display:block;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;;            
+            width: 100%;
+            max-width: 400px;
+            margin:12px 16px;
+            padding: 12px 16px;
+            font-size: 1.5rem;
+            font-family: inherit;
+            color: #1e293b;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1; /* Soft gray border */
+            border-radius: 8px;        /* Modern rounded corners */
+            outline: none;
+            transition: all 0.15s ease-in-out; /* Smooth transition for focus effects */
+        }
+
+        input.correct {
+            background-color: aquamarine;
+            transition:none;
+        }
+        /* Modern focus state (glow/border color change) */
+        input[type="text"]:focus {
+            border-color: #3b82f6;     /* Vibrant modern blue */
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); /* Soft outer glow */
+        }
+
+        /* Placeholder styling */
+        input[type="text"]::placeholder {
+            color: #94a3b8;
+        }
+</style>
+<script class="checkSpelling">
+    document.addEventListener("DOMContentLoaded", () => {
+        // Select all inputs once and loop through them
+        document.querySelectorAll('input').forEach(inputField => {
+            inputField.addEventListener('input', (event) => {
+                const field = event.target;
+                // Compare value to name and toggle the "correct" class
+                const cleanWord = field.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                if (field.value.toLowerCase() ===cleanWord.toLowerCase()) {
+                    field.classList.add("correct");
+                    field.value=field.name
+                } else {
+                    field.classList.remove("correct");
+                }
+            });
+        });
+    });
+    
+    document.addEventListener("DOMContentLoaded", () => {
+    // Collect all input elements into an array for easy index tracking
+    const inputs = Array.from(document.querySelectorAll('input'));
+
+    inputs.forEach((inputField, index) => {
+        inputField.addEventListener('keydown', (event) => {
+            // Check if the pressed key is "Enter"
+            if (event.ctrlKey && event.key === 'Enter') {
+                event.preventDefault(); 
+                inputField.value=inputField.name
+                inputField.classList.add("correct")
+            }else{
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevents accidental form submission
+                // Find the next input in the array and focus it
+                const nextInput = inputs[index + 1];
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+            }
+
+
+        });
+    });
+
+
+    });
+</script>
+</head>
+<body>
+<div class="main-container page-item">
+<label for="username">（清晰描述特点的）短文，片段，小插曲</label>
+<input class="target" name="vignette" placeholder="v" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">vin-ˈyet</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/v/vignet01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">追随者;侍者，助手;侍僧，教士助手</label>
+<input class="target" name="acolyte" placeholder="a" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈa-kə-ˌlīt</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/acolyt01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">可交换的（计算）</label>
+<input class="target" name="commutative" placeholder="c" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kə-ˈmyü-tə-tiv</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/commut04.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（尤指歌剧的）序曲，前奏曲</label>
+<input class="target" name="overture" placeholder="o" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈō-vər-ˌchu̇r</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/o/overtu01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">歪歪斜斜地疾行;横冲直撞</label>
+<input class="target" name="careening" placeholder="c" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kə-ˈrēn</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/careen01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">拙劣的模仿;嘲弄;歪曲</label>
+<input class="target" name="travesty" placeholder="t" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈtra-və-stē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/traves01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">乳脂软糖</label>
+<input class="target" name="fudge" placeholder="f" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈfəj</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/f/fudge001.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（用于食品调味或着色的）焦糖</label>
+<input class="target" name="caramel" placeholder="c" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈkär-məl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/carame01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">乳脂糖，太妃糖</label>
+<input class="target" name="toffee" placeholder="t" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈtȯ-fē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/toffee01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">（用于紧缚的）带子;（尤指捆扎血管的）结扎线，缚线</label>
+<input class="target" name="ligature" placeholder="l" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈli-gə-ˌchu̇r</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/l/ligatu01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">蒲式耳（1蒲式耳在英国约等于36.4升，在美国约为35.2升）</label>
+<input class="target" name="bushel" placeholder="b" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈbu̇-shəl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/b/bushel01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">下加变音符，尾形符（尤指字母c写作ç）</label>
+<input class="target" name="cedilla" placeholder="c" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">si-ˈdi-lə</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cedill01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">精力充沛的;热情洋溢的;兴高采烈的</label>
+<input class="target" name="ebullient" placeholder="e" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">i-ˈbu̇l-yənt</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/e/ebulli04.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">长篇抨击性演说</label>
+<input class="target" name="tirade" placeholder="t" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈtī-ˌrād</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/tirade01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">严厉批评的，尖刻斥责的</label>
+<input class="target" name="scathing" placeholder="s" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈskā-ṯẖiŋ</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/scathi01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">冲积的，淤积的</label>
+<input class="target" name="alluvial" placeholder="a" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ə-ˈlü-vē-əl</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/alluvi01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">含水土层，地下蓄水层，砂石含水层</label>
+<input class="target" name="aquifer" placeholder="a" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈa-kwə-fər</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/a/aquife01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">胶乳;（尤指橡胶树的）橡浆;橡胶，乳胶</label>
+<input class="target" name="latex" placeholder="l" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈlā-ˌteks</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/l/latex001.mp3"></audio>
+</div>
+</div>
+</body>
