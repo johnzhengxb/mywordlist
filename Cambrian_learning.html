@@ -1,0 +1,3143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <!-- Start: Style Part -->
+  <style class="Pagination">
+   html, body {
+        overflow-y:scroll !important; /* Keep vertical scrolling bar*/
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    div.pagination-controls {
+        width: 100% !important;
+        font-size: 1 rem !important;
+        position: fixed;
+        bottom: 50px;
+        left: 0;
+        padding-right: 30px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        z-index: 1000; /* Keeps it above other elements */
+     }
+
+   #prev-btn, #next-btn {
+        width: 25%;
+        height: 60px;
+        border-radius: 8px;
+        background-color: darkgreen;
+   }
+
+   #page-indicator {
+        display: inline-block;
+        padding-left: 10%;
+        text-align:center;
+        margin-left: auto;
+        margin-right: auto;
+   }
+
+   #next-btn {
+        margin-left: auto; /* 下一页按钮靠右对齐*/
+   }
+
+   .page-item {
+        display: none;  /* Hide all items by default */
+    }
+
+   .page-item.active {
+        display: block; /* Only show items belonging to the active page */
+        height: 100% !important;
+    }
+  </style>
+  <style class="Heading">
+   h1 {
+          width: 100% !important;
+          max-height: fit-content  !important;
+          padding: 2rem !important;
+          margin-bottom: 12px !important;
+          margin-top: 36px !important;
+          font-size: 3rem  !important;
+          background-color: darkgreen;
+          border-radius: 8px;
+        }
+  </style>
+  <style class="collapse-Expand">
+   details {
+            border: 1px solid #dcdfe6;
+            border-radius: 8px;
+            padding: 10px !important;
+            background: #012344;
+            margin-top:24px !important;
+        }
+
+        summary {
+            font-size:1rem !important;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            margin-left:12px !important;
+        }
+  </style>
+  <style class="audio-player">
+   .audio-card {
+                    display: flex;
+                    align-items: center;
+                    gap: 1px;
+                    margin-bottom: 12px;
+                    margin-top: 12px;
+                    padding: 1px 1px;
+                    border-radius: 12px;
+                    max-width: 100%;
+            }
+
+        .custom-play-btn {
+                height: 60px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 8px 8px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+  </style>
+  <!-- End Style Part -->
+  <!-- Start Script Part -->
+  <script class="Pagination">
+   document.addEventListener('DOMContentLoaded', () => {
+        const items = document.querySelectorAll('.page-item');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const pageIndicator = document.getElementById('page-indicator');
+
+        let currentPage = 1;
+        const itemsPerPage = 1; // Change this to how many items you want per page
+        const totalPages = Math.ceil(items.length / itemsPerPage);
+
+        function showPage(page) {
+
+        if(page>totalPages){page=1};// 循环
+        currentPage = page;
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+
+        items.forEach((item, index) => {
+        if (index >= start && index < end) {
+                item.classList.add('active');
+                item.getElementsByTagName("audio")[0].play();
+        } else {
+                item.classList.remove('active');
+        }
+        });
+
+        // Update indicator and button states
+        pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
+        prevBtn.disabled = currentPage === 1;
+        // nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+        }
+
+        prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) showPage(currentPage - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+        showPage(currentPage + 1);
+        });
+
+        // Initialize first page view
+        showPage(1);
+
+        });
+  </script>
+  <script class="hotkeys">
+   // Add HotKeys;
+        function AddHotKeys() {
+                document.addEventListener('keydown', function(event) {
+                // Check if Ctrl (or Cmd on Mac) and the 's' key are pressed
+                if (event.key === 'ArrowRight') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.getElementById('next-btn').click(); // Trigger the button click
+                }
+                if (event.key === 'ArrowLeft') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.getElementById('prev-btn').click(); // Trigger the button click
+                }
+                if (event.key === ' ') {
+                        event.preventDefault(); // Prevent the browser's default "Save Page" action
+                        document.querySelector("div.main-container.page-item.active").getElementsByClassName("custom-play-btn")[0].click();
+                }
+                });
+                console.log ("hotkey assigned")
+        }
+
+        document.addEventListener('DOMContentLoaded', AddHotKeys())
+  </script>
+  <script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.textContent = '⏸ Pause';
+          } else {
+            audio.pause();
+            btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          btn.textContent = '▶ Play';
+        });
+      });
+    });
+  </script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js">
+  </script>
+  <script class="autocontrol">
+   $(document).ready(function() {
+    // When the HTML document has finished loading,
+    // set the opacity of all <h1> elements with class "hword" to 1 (fully visible).
+    $("h1.hword").css("opacity", "1");
+
+    // Set the opacity of all <em> elements to 1 (fully visible).
+    $("em").css("opacity", "1");
+
+    // Add a click event handler to every <h1 class="hword"> element.
+    $("h1.hword").click(function() {
+
+    // Make the clicked <h1> fully visible.
+    $(this).css("opacity", "1");
+
+    // Starting from the clicked <h1>, find its parent elements
+    // until reaching elements with class "outer-container",
+    // then find <em> elements inside those containers
+    // and make them fully visible.
+    $(this)
+        .parents(".outer-container")
+        .find("em")
+        .css("opacity", "1");
+    });
+
+
+    // Find every <div class="example_sentences">.
+    // For each one, go to its parent element and hide
+    // any <div class="on-web"> inside that parent.
+    $("div.example_sentences")
+        .parent()
+        .find("div.on-web")
+        .hide();
+
+    // Similarly, hide any <div class="in-sentences">
+    // inside the parent of each example_sentences element.
+    $("div.example_sentences")
+        .parent()
+        .find("div.in-sentences")
+        .hide();
+
+    // Add a double-click event handler to every
+    // <div class="example_sentences"> element.
+    $("div.example_sentences").dblclick(function() {
+
+        // When the example sentences are double-clicked,
+        // toggle the visibility of <div class="on-web">
+        // inside the same parent element.
+        //
+        // "toggle()" means:
+        //   visible -> hidden
+        //   hidden  -> visible
+        $(this)
+            .parent()
+            .find("div.on-web")
+            .toggle();
+
+        // Also toggle the visibility of <div class="in-sentences">
+        // inside the same parent element.
+        $(this)
+            .parent()
+            .find("div.in-sentences")
+            .toggle();
+        });
+  </script>
+  <!-- End: Script Part -->
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=0.8" name="viewport"/>
+  <title>
+   Cambrian Definition &amp; Meaning - Merriam-Webster
+  </title>
+  <link href="https://www.merriam-webster.com/dictionary/Cambrian" rel="canonical"/>
+  <link href="/opensearch/dictionary.xml" rel="search" title="Merriam-Webster Dictionary" type="application/opensearchdescription+xml"/>
+  <link href="/favicon.svg" rel="icon"/>
+  <link color="#305f7a" href="/safari-pinned-tab.svg" rel="mask-icon"/>
+  <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="144x144"/>
+  <link href="/site.webmanifest" rel="manifest"/>
+  <link href="https://merriam-webster.com/assets/mw/dist/compiled/css/style-dsp-redesign-definitions.1f89efcf6947f2d77ef5.css" media="screen" rel="stylesheet"/>
+  <link as="style" href="https://merriam-webster.com/assets/mw/dist/compiled/css/style-dsp-redesign-definitions-defer.ad5d4ce4a1782dba8842.css" onload="this.onload=null;this.rel='stylesheet'" rel="preload"/>
+  <style type="text/css">
+   .abl {display:none!important;}
+  </style>
+ </head>
+ <body class="no-touch definitions-page dictionary-lookup">
+  <div class="main-container page-item">
+   <div class="left-content col-lg-7 col-xl-8" id="left-content">
+    <span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+    </span>
+    <div class="row entry-header">
+     <div class="col-12">
+      <h1 class="hword">
+       Cambrian
+      </h1>
+      <br/>
+     </div>
+    </div>
+    <div class="row entry-attr">
+     <div class="col">
+      <span class="fl">
+       <a class="important-blue-link" href="">
+        adjective
+       </a>
+      </span>
+      <span class="prs">
+       <span class="first-slash">
+        \
+       </span>
+       <span class="pr">
+        ˈkam-brē-ən
+       </span>
+       <span class="addPunct">
+        ,
+       </span>
+       <span class="pr">
+        ˈkām-
+       </span>
+       <span class="last-slash">
+        \
+       </span>
+      </span>
+      <div class="audio-card">
+       <button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+       <audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cambri02.mp3">
+       </audio>
+      </div>
+      <div class="audio-card">
+       <button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+       <audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cambri01.mp3">
+       </audio>
+      </div>
+     </div>
+    </div>
+    <details>
+     <summary>
+      Click for Explanations
+     </summary>
+     <div class="DictionaryEntries">
+      <div id="dictionary-entry-1">
+       <div class="row vg-header">
+        <div class="col">
+         <h2 class="">
+          Definition of
+          <em>
+           Cambrian
+          </em>
+         </h2>
+         <p class="entryNumbers">
+         </p>
+        </div>
+       </div>
+       <div class="vg">
+        <div class="sb has-num">
+         <span class="sb-0">
+          <div class="sense has-num-only">
+           <span class="sn sense-1">
+            <span class="num">
+             1
+            </span>
+           </span>
+           <span class="dt">
+            <span class="dtText">
+             <strong class="mw_t_bc">
+              :
+             </strong>
+             <a class="mw_t_sx" href="/dictionary/Welsh">
+              <span class="text-uppercase">
+               welsh
+              </span>
+             </a>
+            </span>
+           </span>
+          </div>
+         </span>
+        </div>
+        <div class="sb has-num">
+         <span class="sb-0">
+          <div class="sense has-num-only">
+           <span class="sn sense-2">
+            <span class="num">
+             2
+            </span>
+           </span>
+           <span class="dt">
+            <span class="dtText">
+             <strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the earliest geologic period of the Paleozoic era or the corresponding system of rocks marked by fossils of nearly every major invertebrate animal group
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+             </span>
+            </span>
+           </span>
+          </div>
+         </span>
+        </div>
+       </div>
+      </div>
+      <body>
+       <div class="main main--10rAd" data-role="content-main">
+        <div class="ant-row-flex ant-row-flex-space-around">
+         <div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+          <div class="word--C9UPa">
+           <div>
+            <div class="" style="position:relative">
+             <h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of Cambrian">
+              Online Etymolgy for Cambrian
+              <!-- -->
+              <!-- -->
+              (adj.)
+             </h2>
+             <section class="word__defination--2q7ZH">
+              <p>
+               1650s, "from or of Wales or the Welsh," from
+               <span class="foreign notranslate">
+                Cambria
+               </span>
+               , variant of
+               <span class="foreign notranslate">
+                Cumbria
+               </span>
+               , Latinized derivation of
+               <span class="foreign notranslate">
+                Cymry
+               </span>
+               , the name of the Welsh for themselves, from Old Celtic
+               <span class="foreign notranslate">
+                Combroges
+               </span>
+               "compatriots." The geological sense (in reference to Paleozoic rocks first studied in Wales and Cumberland) is from 1836.
+              </p>
+             </section>
+             <div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+              <a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1650s">
+               1650s
+              </a>
+             </div>
+            </div>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </body>
+      <span id="anchor-seporator">
+      </span>
+      <div class="widget uros uro-module-anchor" id="other-words-anchor">
+       <h2>
+        Other Words from
+        <em>
+         Cambrian
+        </em>
+       </h2>
+       <div class="uro">
+        <span class="ure">
+         Cambrian
+        </span>
+        <span class="fl">
+         noun
+        </span>
+       </div>
+      </div>
+      <div class="widget firstknown-list" id="first-known-anchor">
+       <h2>
+        First Known Use of
+        <em>
+         Cambrian
+        </em>
+       </h2>
+       <p class="ety-sl" data-entry-id="1">
+        1604, in the meaning defined at
+        <a href="#h1">
+         sense 1
+        </a>
+       </p>
+      </div>
+      <div class="widget etymology-list" id="etymology-anchor">
+       <h2>
+        History and Etymology for
+        <em>
+         Cambrian
+        </em>
+       </h2>
+       <p class="et">
+        Medieval Latin
+        <em class="mw_t_it">
+         Cambria
+        </em>
+        Wales, from Middle Welsh
+        <em class="mw_t_it">
+         Cymry
+        </em>
+        Wales, Welshmen
+       </p>
+      </div>
+      <div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+      </div>
+      <div class="widget learn_more">
+      </div>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+     </div>
+    </details>
+   </div>
+  </div>
+ </body>
+ <div class="pagination-controls col-lg-7 col-xl-8 left-content">
+  <button id="prev-btn" type="button">
+   ◀ Previous
+  </button>
+  <span id="page-indicator">
+   Page 1 of 3
+  </span>
+  <button id="next-btn" type="button">
+   Next ▶
+  </button>
+ </div>
+
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Ordovician
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˌȯr-də-ˈvi-shən
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/o/ordovi01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Ordovician
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the period between the Cambrian and the Silurian or the corresponding system of rocks
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of Ordovician">
+              Online Etymolgy for Ordovician
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               in reference to the geological period following the Cambrian and preceding the Silurian, 1879, coined by English geologist Charles Lapworth (1842-1920) from Latin
+               <span class="foreign notranslate">
+                Ordovices,
+               </span>
+               name of an ancient British tribe in North Wales. The period was so called because rocks from it first were studied extensively in the region around Bala in North Wales. The tribe's name is Celtic, literally "those who fight with hammers," from Celtic base
+               <span class="foreign notranslate">
+                *ordo
+               </span>
+               "hammer" + PIE root
+               <a class="crossreference notranslate" href="/word/*weik-#etymonline_v_53079" title="Etymology, meaning and definition of *weik- ">
+                *weik-
+               </a>
+               (3) "to fight, conquer." The geological period at first was considered as either part of the Silurian or the Cambrian, and Lapworth's proposed name took time to win universal acceptance, not receiving international approval as an official period until 1960.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1879">
+               1879
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Ordovician
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Ordovician
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Ordovician
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1879, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Ordovician
+        </em>
+</h2>
+<p class="et">
+        Latin
+        <em class="mw_t_it">
+         Ordovices
+        </em>
+        , ancient people in northern Wales
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Silurian
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        sī-ˈlu̇r-ē-ən
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        sə-
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/siluri01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Silurian
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of or relating to the
+             <a class="mw_t_a_link" href="/dictionary/Silures">
+              Silures
+             </a>
+             or their place of habitation
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being a period of the Paleozoic era between the Ordovician and Devonian or the corresponding system of rocks marked by numerous eurypterid crustaceans and the appearance of the first land plants
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of Silurian">
+              Online Etymolgy for Silurian
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               1708, "pertaining to the
+               <span class="foreign notranslate">
+                Silures
+               </span>
+               ," the ancient British tribe inhabiting what now is southeast Wales, from Latin
+               <span class="foreign notranslate">
+                Silures
+               </span>
+               . The geological use is from 1835, taken by Sir Roderick Impey Murchison (1792-1871), who worked out the sequence studying rock of this period prevalent in south Wales.  Originally including the
+               <a class="crossreference notranslate" href="/word/Ordovician" title="Etymology, meaning and definition of Ordovician ">
+                Ordovician
+               </a>
+               ; the more restricted use is after 1879.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1708">
+               1708
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Silurian
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Silurian
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Silurian
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1708, in the meaning defined at
+        <a href="#h1">
+         sense 1
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Silurian
+        </em>
+</h2>
+<p class="et">
+        Latin
+        <em class="mw_t_it">
+         Silures
+        </em>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Devonian
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        di-ˈvō-nē-ən
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/d/devoni01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Devonian
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of or relating to
+             <a class="mw_t_a_link" href="/dictionary/Devonshire">
+              Devonshire
+             </a>
+             , England
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the period of the Paleozoic era between the Silurian and the Mississippian or the corresponding system of rocks
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of Devonian">
+              Online Etymolgy for Devonian
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               1610s, "of or pertaining to Devonshire;" see
+               <a class="crossreference notranslate" href="/word/Devon" title="Etymology, meaning and definition of Devon ">
+                Devon
+               </a>
+               +
+               <a class="crossreference notranslate" href="/word/-ian" title="Etymology, meaning and definition of -ian ">
+                -ian
+               </a>
+               . The earlier adjective was
+               <span class="foreign notranslate">
+                Devonish
+               </span>
+               (early 14c.). In reference to a geological era, 1837, applied by Murchison, because the formations of that age are prominent in the county, where they first were studied.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1610s">
+               1610s
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Devonian
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Devonian
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Devonian
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1612, in the meaning defined at
+        <a href="#h1">
+         sense 1
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Devonian
+        </em>
+</h2>
+<p class="et">
+<em class="mw_t_it">
+         Devon
+        </em>
+        , England
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       carboniferous
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˌkär-bə-ˈni-f(ə-)rəs
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/carbon12.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           carboniferous
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             producing or containing
+             <a class="mw_t_a_link" href="/dictionary/carbon">
+              carbon
+             </a>
+             or coal
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="lb">
+            capitalized
+           </span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the period of the Paleozoic era between the Devonian and the Permian or the corresponding system of rocks that includes coal beds
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of carboniferous">
+              carboniferous
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               1799, "coal-bearing, containing or yielding carbon or coal," from Latin
+               <span class="foreign notranslate">
+                carbo
+               </span>
+               (genitive
+               <span class="foreign notranslate">
+                carbonis
+               </span>
+               ) "coal" (see
+               <a class="crossreference notranslate" href="/word/carbon" title="Etymology, meaning and definition of carbon ">
+                carbon
+               </a>
+               ) +
+               <span class="foreign notranslate">
+                -ferous
+               </span>
+               "producing, containing, bearing," from
+               <span class="foreign notranslate">
+                ferre
+               </span>
+               "to bear" (from PIE root
+               <a class="crossreference notranslate" href="/word/*bher-#etymonline_v_52553" title="Etymology, meaning and definition of *bher- ">
+                *bher-
+               </a>
+               (1) "to carry," also "to bear children").
+              </p>
+<p>
+               It was used in designating the rocks which formed the great coal-beds of England, France, Germany and the United States; from 1832 with reference to the geological period when these were laid down. As a stand-alone noun (short for
+               <span class="foreign notranslate">
+                Carboniferous Period
+               </span>
+               ) by 1907.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1799">
+               1799
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         carboniferous
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Carboniferous
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         carboniferous
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web
+        </span>
+<span class="ex-sent sents" data-example-id="6700374">
+<span class="t has-aq">
+          The clay exterior is filled with spray insulation and impressed with individual scales, which are based off of a 3-D print of a
+          <em>
+           carboniferous
+          </em>
+          plant fossil.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            Washington Post
+           </em>
+           , 19 Jan. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="437474">
+<span class="t has-aq">
+          True spiders, to which sea spiders (some of which have more than eight legs) are but distantly related, are known for certain only from as far back as the
+          <em>
+           Carboniferous
+          </em>
+          period, about 300m years ago.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+<em>
+            The Economist
+           </em>
+           , 13 July 2017
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="437475">
+<span class="t has-aq">
+          A new microsaur from the Early
+          <em>
+           Carboniferous
+          </em>
+          (Viséan) of East Kirkton, Scotland, showing soft tissue evidence.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Darren Naish,
+           <em>
+            Scientific American Blog Network
+           </em>
+           , 7 July 2017
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         carboniferous
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1799, in the meaning defined at
+        <a href="#h1">
+         sense 1
+        </a>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Permian
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈpər-mē-ən
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        ˈper-
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/permia02.mp3">
+</audio>
+</div>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/permia01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Permian
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the last period of the Paleozoic era or the corresponding system of rocks
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of Permian">
+              Online Etymolgy for Permian
+              <!-- -->
+</h2>
+<section class="word__defination--2q7ZH">
+<p>
+               1841, "pertaining to the uppermost strata of the Paleozoic era," named by British geologist Sir Roderick Impey Murchison (1792-1871) for the region of
+               <span class="foreign notranslate">
+                Perm
+               </span>
+               in northwestern Russia, where Murchison had studied rocks from this epoch. His original definition of the rock system was somewhat broader in each direction, chronologically, than the current one.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1841">
+               1841
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Permian
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Permian
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Permian
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1841, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Permian
+        </em>
+</h2>
+<p class="et">
+<em class="mw_t_it">
+         Perm
+        </em>
+        , former province in eastern Russia
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Triassic
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        trī-ˈa-sik
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/triass01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Triassic
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the earliest period of the Mesozoic era or the corresponding system of rocks marked by the first appearance of the dinosaurs
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of Triassic">
+              Online Etymolgy for Triassic
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               1841, from German, coined 1841 by German geologist Friedrich August von Alberti (1795-1878), from
+               <span class="foreign notranslate">
+                Trias
+               </span>
+               "period preceding the Jurassic," from Greek
+               <span class="foreign notranslate">
+                trias
+               </span>
+               "triad, the number three" (see
+               <a class="crossreference notranslate" href="/word/triad" title="Etymology, meaning and definition of triad ">
+                triad
+               </a>
+               ). So called because it is divisible (in Germany) into three groups.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1841">
+               1841
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Triassic
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Triassic
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Triassic
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1841, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Triassic
+        </em>
+</h2>
+<p class="et">
+        International Scientific Vocabulary, from Latin
+        <em class="mw_t_it">
+         trias
+        </em>
+        triad; from the three subdivisions of the European Triassic  — more at
+        <a class="mw_t_mat" href="/dictionary/triad#etymology">
+         triad
+        </a>
+</p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Jurassic
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ju̇-ˈra-sik
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/j/jurass01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Jurassic
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the period of the Mesozoic era between the Triassic and the Cretaceous or the corresponding system of rocks marked by the presence of dinosaurs and the first appearance of birds
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of Jurassic">
+              Online Etymolgy for Jurassic
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               "of or pertaining to the geological period between the Triassic and the Cretaceous," 1823, from French
+               <span class="foreign notranslate">
+                Jurassique
+               </span>
+               , literally "of the
+               <span class="foreign notranslate">
+                Jura
+               </span>
+               Mountains," between France and Switzerland, whose limestones were laid down during this geological period. The name was chosen by von Humboldt. As a noun from 1831. The name is said to be from Gaulish
+               <span class="foreign notranslate">
+                *iuris
+               </span>
+               "wooded mountain."
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1823">
+               1823
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Jurassic
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Jurassic
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Jurassic
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1831, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Jurassic
+        </em>
+</h2>
+<p class="et">
+        French
+        <em class="mw_t_it">
+         jurassique
+        </em>
+        , from
+        <em class="mw_t_it">
+         Jura
+        </em>
+        mountain range
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Cretaceous
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        kri-ˈtā-shəs
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cretac01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Cretaceous
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt hasSdSense">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the last period of the Mesozoic era characterized by continued dominance of reptiles, emergent dominance of angiosperms, diversification of mammals, and the extinction of many types of organisms at the close of the period
+            </span>
+</span>
+<span class="sdsense">
+<span class="sd">
+             also
+            </span>
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the corresponding system of rocks
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of cretaceous">
+              cretaceous
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               1670s, "chalky," from Latin
+               <span class="foreign notranslate">
+                cretaceus
+               </span>
+               "chalk-like," from
+               <span class="foreign notranslate">
+                creta
+               </span>
+               "chalk." As a geological period (with a capital
+               <span class="foreign notranslate">
+                C-
+               </span>
+               ) between the Jurassic and the Tertiary, it is attested from 1851, a reference to the extensive chalk beds of southeastern England that were laid down during the Cretaceous and studied in the early years of geology. In reference to the chalk beds,
+               <span class="foreign notranslate">
+                cretaceous
+               </span>
+               is attested in geology writing by 1832.
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:1670s">
+               1670s
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Cretaceous
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Cretaceous
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Cretaceous
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1832, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Cretaceous
+        </em>
+</h2>
+<p class="et">
+        Latin
+        <em class="mw_t_it">
+         cretaceus
+        </em>
+        resembling chalk, from
+        <em class="mw_t_it">
+         creta
+        </em>
+        chalk
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Paleogene
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈpā-lē-ə-ˌjēn
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+<span class="l">
+         especially British
+        </span>
+        ˈpa-
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/paleog02.mp3">
+</audio>
+</div>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/paleog01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Paleogene
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the earlier part of the Tertiary including the
+             <a class="mw_t_a_link" href="/dictionary/Paleocene">
+              Paleocene
+             </a>
+             , Eocene, and Oligocene or the corresponding series of rocks
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Paleogene
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Paleogene
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Paleogene
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1882, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Paleogene
+        </em>
+</h2>
+<p class="et">
+        borrowed from German
+        <em class="mw_t_it">
+         paläogen,
+        </em>
+        adjective, from
+        <em class="mw_t_it">
+         paläo-
+        </em>
+<a class="mw_t_et_link" href="/dictionary/paleo-#etymology">
+         paleo-
+        </a>
+        +
+        <em class="mw_t_it">
+         -gen
+        </em>
+        (in
+        <em class="mw_t_it">
+         neogen
+        </em>
+<a class="mw_t_et_link" href="/dictionary/Neogene#etymology">
+         neogene
+        </a>
+        )
+       </p>
+<p class="et_snote">
+<span class="note-txt">
+         Note:
+        </span>
+        Term introduced by the German geologist Carl Friedrich Naumann (1797-1873) in
+        <em class="mw_t_it">
+         Lehrbuch der Geognosie,
+        </em>
+        2. Auflage, 3. Band (Leipzig, 1866), p 8.
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       Neogene
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈnē-ə-ˌjēn
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/n/neogen01.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           Neogene
+          </em>
+</h2>
+<p class="entryNumbers">
+</p>
+</div>
+</div>
+<div class="vg">
+<div class="sb no-sn">
+<span class="sb-0">
+<div class="sense no-subnum">
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the later portion of the Tertiary including the Miocene and Pliocene or the corresponding system of rocks
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget uros uro-module-anchor" id="other-words-anchor">
+<h2>
+        Other Words from
+        <em>
+         Neogene
+        </em>
+</h2>
+<div class="uro">
+<span class="ure">
+         Neogene
+        </span>
+<span class="fl">
+         noun
+        </span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         Neogene
+        </em>
+</h2>
+<p class="ety-sl" data-entry-id="1">
+        1859, in the meaning defined
+        <a href="#h1">
+         above
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         Neogene
+        </em>
+</h2>
+<p class="et">
+        borrowed from German
+        <em class="mw_t_it">
+         Neogen,
+        </em>
+        noun (originally usually in compounds, as
+        <em class="mw_t_it">
+         Neogen-Epoche, Neogenformation
+        </em>
+        ), from
+        <em class="mw_t_it">
+         neo-
+        </em>
+<a class="mw_t_et_link" href="/dictionary/neo-#etymology">
+         neo-
+        </a>
+        +
+        <em class="mw_t_it">
+         -gen,
+        </em>
+        borrowed from Greek
+        <em class="mw_t_it">
+         -genēs
+        </em>
+        "being born, arising"  — more at
+        <a class="mw_t_mat" href="/dictionary/-gen#etymology">
+         -gen
+        </a>
+</p>
+<p class="et_snote">
+<span class="note-txt">
+         Note:
+        </span>
+        German
+        <em class="mw_t_it">
+         Neogen
+        </em>
+        was introduced by the Austrian paleontologist Moritz Hörnes (1815-68). He explained the name as follows (in "Mittheilungen an Professor Bronn gerichtet," "Wien, 3. Okt. 1853,"
+        <em class="mw_t_it">
+         Neues Jahrbuch für Mineralogie, Geologie, Geognosie und Petrefakten-Kunde,
+        </em>
+        Jahrgang 1853, p. 806): "Das häufige Vorkommen der Wiener Mollusken sowohl in der typisch-meiocänen als in den typisch-pleiocänen Ablagerungen veranlasste mich, um das ewige Einerlei bei Angabe des Vorkommen zu vermeiden, beide Anlagerungen vorläufig unter den Namen N e o g e n (νεος neu und γιγνομαι entstehen) im trennenden Gegensatze zu den eocänen zusammenfassen." ("The frequent occurrence of Vienna mollusks in typical Miocene as well as in typical Pliocene deposits induced me—in order to avoid the perpetual monotony [of citing] details about their occurrence—to subsume both deposits provisionally under the name
+        <em class="mw_t_it">
+         Neogene
+        </em>
+        (
+        <em class="mw_t_it">
+         neos
+        </em>
+        new and
+        <em class="mw_t_it">
+         gignomai
+        </em>
+        to arise) in marked contrast to the Eocene.")
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body>
+<body class="no-touch definitions-page dictionary-lookup">
+<div class="main-container page-item">
+<div class="left-content col-lg-7 col-xl-8" id="left-content">
+<span class="anchor-name ga-track-hom" data-hom="1" href="#" id="h1-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<h1 class="hword">
+       quaternary
+      </h1>
+<br/>
+</div>
+</div>
+<div class="row entry-attr">
+<div class="col">
+<span class="fl">
+<a class="important-blue-link" href="">
+        adjective
+       </a>
+</span>
+<span class="prs">
+<span class="first-slash">
+        \
+       </span>
+<span class="pr">
+        ˈkwä-tər-ˌner-ē
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        ˈkwä-tə-
+       </span>
+<span class="addPunct">
+        ,
+       </span>
+<span class="pr">
+        kwə-ˈtər-nə-rē
+       </span>
+<span class="last-slash">
+        \
+       </span>
+</span>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/q/quater03.mp3">
+</audio>
+</div>
+<div class="audio-card">
+<button class="custom-play-btn" type="button">
+        ▶ Play
+       </button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/q/quater04.mp3">
+</audio>
+</div>
+</div>
+</div>
+<details>
+<summary>
+      Click for Explanations
+     </summary>
+<div class="DictionaryEntries">
+<div id="dictionary-entry-1">
+<div class="row vg-header">
+<div class="col">
+<h2 class="">
+          Definition of
+          <em>
+           quaternary
+          </em>
+</h2>
+<p class="entryNumbers">
+          (Entry 1 of 2)
+         </p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num has-let">
+<span class="sb-0">
+<div class="sense has-sn">
+<span class="sn sense-1 a">
+<span class="num">
+             1
+            </span>
+<span class="letter">
+             a
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or consisting of four units or members
+            </span>
+</span>
+</div>
+</span>
+<span class="sb-1">
+<div class="sense has-sn">
+<span class="sn sense-b">
+<span class="letter">
+             b
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being a number system with a base of four
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="lb">
+            capitalized
+           </span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             of, relating to, or being the geologic period from the end of the Tertiary to the present time or the corresponding system of rocks
+             <span class="dx-jump">
+              — see
+              <a class="mw_t_dxt" href="/dictionary/geologic time#table">
+               Geologic Time Table
+              </a>
+</span>
+</span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-3">
+<span class="num">
+             3
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             consisting of, containing, or being an atom bonded to four other atoms
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<div class="main main--10rAd" data-role="content-main">
+<div class="ant-row-flex ant-row-flex-space-around">
+<div class="ant-col-xs-24 ant-col-sm-24 ant-col-md-24 ant-col-lg-17">
+<div class="word--C9UPa">
+<div>
+<div class="" style="position:relative">
+<h2 class="word__name--TTbAA" style="margin-top:0.5em" title="Origin and meaning of quaternary">
+              quaternary
+              <!-- -->
+<!-- -->
+              (adj.)
+             </h2>
+<section class="word__defination--2q7ZH">
+<p>
+               early 15c., "consisting of four parts," from Latin
+               <span class="foreign notranslate">
+                quaternarius
+               </span>
+               "of four each, containing four," from
+               <span class="foreign notranslate">
+                quaterni
+               </span>
+               "four each, by fours," from
+               <span class="foreign notranslate">
+                quater
+               </span>
+               "four times," related to
+               <span class="foreign notranslate">
+                quattuor
+               </span>
+               "four" (from PIE root
+               <a class="crossreference notranslate" href="/word/*kwetwer-" title="Etymology, meaning and definition of *kwetwer- ">
+                *kwetwer-
+               </a>
+               "four"). Also as a noun, "the number four" (mid-15c.), from Latin
+               <span class="foreign notranslate">
+                quaternarius
+               </span>
+               .
+              </p>
+<p>
+               In geological sense, with capital
+               <span class="foreign notranslate">
+                Q-
+               </span>
+               , attested from 1843 in English, proposed 1829 by French geologist Jules Pierre François Stanislas Desnoyers (1800-1887) as name for "the fourth great epoch of geological time," but because it comprises only the age of man (now reckoned as the last 2.6 million years), and the other epochs are reckoned in the tens of millions of years, not all accepted it. Compare
+               <a class="crossreference notranslate" href="/word/tertiary" title="Etymology, meaning and definition of Tertiary ">
+                Tertiary
+               </a>
+               .
+              </p>
+</section>
+<div class="word__firstRecorded--3lZB8" style="font-size:18px;">
+              also from
+              <!-- -->
+<a class="word__firstRecorded_time--28qNE" href="/search?sort=a&amp;q=from:early%2015c.">
+               early 15c.
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<span class="anchor-name anchor-spacer ga-track-hom" data-hom="2" href="#" id="h2-anchor">
+</span>
+<div class="row entry-header">
+<div class="col-12">
+<p class="hword">
+         quaternary
+        </p>
+<span class="fl">
+<a class="important-blue-link" href="">
+          noun
+         </a>
+</span>
+</div>
+</div>
+<div class="row headword-row">
+<div class="col">
+<span class="vg-ins">
+<span class="il plural">
+          plural
+         </span>
+<span class="if">
+          quaternaries
+         </span>
+</span>
+</div>
+</div>
+<div id="dictionary-entry-2">
+<div class="row vg-header">
+<div class="col">
+<p class="hword2">
+          Definition of
+          <em>
+           quaternary
+          </em>
+          (Entry 2 of 2)
+         </p>
+</div>
+</div>
+<div class="vg">
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-1">
+<span class="num">
+             1
+            </span>
+</span>
+<span class="lb">
+            capitalized
+           </span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             the Quaternary period or system of rocks
+            </span>
+</span>
+</div>
+</span>
+</div>
+<div class="sb has-num">
+<span class="sb-0">
+<div class="sense has-num-only">
+<span class="sn sense-2">
+<span class="num">
+             2
+            </span>
+</span>
+<span class="dt">
+<span class="dtText">
+<strong class="mw_t_bc">
+              :
+             </strong>
+             a member of a group fourth in order or rank
+            </span>
+</span>
+</div>
+</span>
+</div>
+</div>
+</div>
+<span id="anchor-seporator">
+</span>
+<div class="widget example_sentences examples-module-anchor" id="examples-anchor">
+<h2>
+        Examples of
+        <em>
+         quaternary
+        </em>
+        in a Sentence
+       </h2>
+<div class="on-web">
+<span class="ex-header function-label">
+         Recent Examples on the Web: Adjective
+        </span>
+<span class="ex-sent sents" data-example-id="11445941">
+<span class="t has-aq">
+          Most regions across the U.S. have several small hospitals dealing with the bulk of the common issues that require hospitalization along with one or two tertiary or
+          <em>
+           quaternary
+          </em>
+          care institutions able to handle patients with more specialized needs.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Suparna Dutta,
+           <em>
+            STAT
+           </em>
+           , 20 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="11445940">
+<span class="t has-aq">
+          Two disinfectants known to be sprayed at Glades are called Mint and Maxim Neutral, and their ingredients that have raised concern are known as
+          <em>
+           quaternary
+          </em>
+          ammonium compounds, or QACs.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Matthew Phelan,
+           <em>
+            Scientific American
+           </em>
+           , 17 Sep. 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="10489540">
+<span class="t has-aq">
+          With the additions, the north-side facility will seek to become a regional
+          <em>
+           quaternary
+          </em>
+          care center, which will provide specialty complex care to patients from around the state as well as the region, hospital officials said.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Alexandria Burris,
+           <em>
+            The Indianapolis Star
+           </em>
+           , 4 June 2021
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="8992592">
+<span class="t has-aq">
+          El Centro Regional is not a tertiary or
+          <em>
+           quaternary
+          </em>
+          care center, meaning it’s not a hospital with extensive specialty service or care.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Carolyn Barber,
+           <em>
+            Fortune
+           </em>
+           , 1 Dec. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="8203071">
+<span class="t has-aq">
+          Snee's chemical blenders then began working to develop a new combination of
+          <em>
+           quaternary
+          </em>
+          ammonium compounds that could be proven to kill SARS-CoV-2 and therefore be allowed by the EPA to label their product as such.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Anthony Mcauley | Staff Writer,
+           <em>
+            NOLA.com
+           </em>
+           , 21 Aug. 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7693519">
+<span class="t has-aq">
+          SurfaceWise2′s active ingredient is
+          <em>
+           quaternary
+          </em>
+          ammonium, which is widely used as a disinfectant in hospitals against bacteria, fungi and certain viruses.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Ashton Nichols,
+           <em>
+            Dallas News
+           </em>
+           , 2 June 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7612289">
+<span class="t has-aq">
+          The National Institutes of Health has designated
+          <em>
+           quaternary
+          </em>
+          ammonium as asthma-causing and irritable to eyes and skin, flammable and corrosive, harmful to aquatic ecosystems, and persistent in the environment.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Ashton Nichols,
+           <em>
+            Dallas News
+           </em>
+           , 2 June 2020
+          </span>
+</span>
+</span>
+<span class="ex-sent sents" data-example-id="7612290">
+<span class="t has-aq">
+          But Birnbaum, former director of the National Institute of Environmental Health Sciences, also wonders what happens to the long-lasting
+          <em>
+           quaternary
+          </em>
+          ammonium coatings over time.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Michele Cohen Marill,
+           <em>
+            Wired
+           </em>
+           , 27 May 2020
+          </span>
+</span>
+</span>
+<span class="ex-header function-label">
+         Recent Examples on the Web: Noun
+        </span>
+<span class="ex-sent sents" data-example-id="368722">
+<span class="t has-aq">
+          Today's PT lumber is treated with safer, less toxic chemicals, such as alkaline copper
+          <em>
+           quaternary
+          </em>
+          (ACQ) or copper azole.
+         </span>
+<span class="aq has-aq">
+          —
+          <span class="aq">
+           Joseph Truini,
+           <em>
+            Popular Mechanics
+           </em>
+           , 6 June 2017
+          </span>
+</span>
+</span>
+</div>
+</div>
+<div class="widget firstknown-list" id="first-known-anchor">
+<h2>
+        First Known Use of
+        <em>
+         quaternary
+        </em>
+</h2>
+<p class="function-label">
+        Adjective
+       </p>
+<p class="ety-sl" data-entry-id="1">
+        1605, in the meaning defined at
+        <a href="#h1">
+         sense 1a
+        </a>
+</p>
+<p class="function-label">
+        Noun
+       </p>
+<p class="ety-sl" data-entry-id="2">
+        1880, in the meaning defined at
+        <a href="#h2">
+         sense 1
+        </a>
+</p>
+</div>
+<div class="widget etymology-list" id="etymology-anchor">
+<h2>
+        History and Etymology for
+        <em>
+         quaternary
+        </em>
+</h2>
+<p class="function-label">
+        Adjective
+       </p>
+<p class="et">
+        Latin
+        <em class="mw_t_it">
+         quaternarius
+        </em>
+        , from
+        <em class="mw_t_it">
+         quaterni
+        </em>
+        four each
+       </p>
+</div>
+<div class="heavy-break learn-more-module-anchor" id="learn-more-anchor" style="height:2px;margin:8px 0 10px">
+</div>
+<div class="widget learn_more">
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+</div>
+</details>
+</div>
+</div>
+</body></html>

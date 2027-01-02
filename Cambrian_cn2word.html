@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=0.8" name="viewport"/>
+<style class="audio-player">
+
+   html, body {
+        
+        height: 100%; /* Locks height to the viewport */
+        background-color: transparent !important;
+        }
+
+    .audio-card {
+            display:block;
+            width: 440px;
+            margin:12px 12px;
+            padding:0px 0px;
+            }
+
+    button.custom-play-btn {
+                height: 40px;
+                background-color: #0c427b;
+                color: white;
+                width: 100%;
+                border: none;
+                border-radius: 10px;
+                padding: 8px 8px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+        }
+
+        .custom-play-btn:hover {
+            background-color: #0056b3;
+        }
+
+        span.pr {
+            display:none;
+        }
+</style>
+<script class="Audio-player">
+   document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.audio-card').forEach(card => {
+        const audio = card.querySelector('audio');
+        const btn = card.querySelector('.custom-play-btn');
+
+        // Safety check in case elements are missing
+        if (!audio || !btn) return;
+
+        btn.addEventListener('click', () => {
+
+          // Toggle current audio playback
+          if (audio.paused) {
+            audio.play().catch(error => {
+              console.log("Playback failed:", error);
+            });
+            btn.getElementsByClassName("pr")[0].style.display="inline";
+          } else {
+            audio.pause();
+            // btn.textContent = '▶ Play';
+          }
+        });
+
+        // Reset button text back to "Play" when the audio clip ends naturally
+        audio.addEventListener('ended', () => {
+          //btn.textContent = '▶ Play';
+        });
+      });
+    });
+</script>
+<style class="TextInput">
+        /* Select the text box */
+        div.page-item {
+            width: 400px;
+        }
+
+        label[for="username"] {
+            border-radius:8px;
+            display:block;
+            width: 400px;
+            margin:12px 16px;
+            padding: 12px 16px;
+            font-size: 1.5rem;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;;            
+            overflow-wrap: normal;
+            background-color: beige;
+        }
+
+        hr {
+            margin-right: 12px;
+            margin-left:12px;
+            width: 440px;
+        }
+
+        input[type="text"] {
+            display:block;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;;            
+            width: 100%;
+            max-width: 400px;
+            margin:12px 16px;
+            padding: 12px 16px;
+            font-size: 1.5rem;
+            font-family: inherit;
+            color: #1e293b;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1; /* Soft gray border */
+            border-radius: 8px;        /* Modern rounded corners */
+            outline: none;
+            transition: all 0.15s ease-in-out; /* Smooth transition for focus effects */
+        }
+
+        input.correct {
+            background-color: aquamarine;
+            transition:none;
+        }
+        /* Modern focus state (glow/border color change) */
+        input[type="text"]:focus {
+            border-color: #3b82f6;     /* Vibrant modern blue */
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); /* Soft outer glow */
+        }
+
+        /* Placeholder styling */
+        input[type="text"]::placeholder {
+            color: #94a3b8;
+        }
+</style>
+<script class="checkSpelling">
+    document.addEventListener("DOMContentLoaded", () => {
+        // Select all inputs once and loop through them
+        document.querySelectorAll('input').forEach(inputField => {
+            inputField.addEventListener('input', (event) => {
+                const field = event.target;
+                // Compare value to name and toggle the "correct" class
+                const cleanWord = field.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                if (field.value.toLowerCase() ===cleanWord.toLowerCase()) {
+                    field.classList.add("correct");
+                    field.value=field.name
+                } else {
+                    field.classList.remove("correct");
+                }
+            });
+        });
+    });
+    
+    document.addEventListener("DOMContentLoaded", () => {
+    // Collect all input elements into an array for easy index tracking
+    const inputs = Array.from(document.querySelectorAll('input'));
+
+    inputs.forEach((inputField, index) => {
+        inputField.addEventListener('keydown', (event) => {
+            // Check if the pressed key is "Enter"
+            if (event.ctrlKey && event.key === 'Enter') {
+                event.preventDefault(); 
+                inputField.value=inputField.name
+                inputField.classList.add("correct")
+            }else{
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevents accidental form submission
+                // Find the next input in the array and focus it
+                const nextInput = inputs[index + 1];
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+            }
+
+
+        });
+    });
+
+
+    });
+</script>
+</head>
+<body>
+<div class="main-container page-item">
+<label for="username">寒武纪的（寒武纪，距今约5.43亿至4.9亿年前的地质时期，无脊椎动物开始大量出现。）</label>
+<input class="target" name="Cambrian" placeholder="C" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈkam-brē-ən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cambri02.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">奥陶纪的（距今约4亿8千5百万年至4亿4千5百万年前间，此时水中已有许多动物包括脊椎动物，但是陆地上还没有动物）</label>
+<input class="target" name="Ordovician" placeholder="O" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌȯr-də-ˈvi-shən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/o/ordovi01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">志留纪的（迄今约4亿4500万至4亿2000万年前的地质时间段，此时期有颌骨的鱼类以及陆地上的植物和小型动物第一次出现）</label>
+<input class="target" name="Silurian" placeholder="S" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">sī-ˈlu̇r-ē-ən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/s/siluri01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">泥盆纪（或系）的</label>
+<input class="target" name="Devonian" placeholder="D" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">di-ˈvō-nē-ən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/d/devoni01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">含碳的;碳质的;产碳的</label>
+<input class="target" name="Carboniferous" placeholder="C" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˌkär-bə-ˈni-f(ə-)rəs</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/carbon12.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">二叠纪（迄今2亿9000万至2亿3000万年前，其间出现大型爬行动物和两栖动物，大部分物种在这期间的最后灭绝）</label>
+<input class="target" name="Permian" placeholder="P" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈpər-mē-ən</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/permia02.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">三叠纪的，三叠系的（约2.45-2.08亿年前之间的地质年代，其间恐龙开始出现）</label>
+<input class="target" name="Triassic" placeholder="T" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">trī-ˈa-sik</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/t/triass01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">侏罗纪的（2.08亿年前至1.46亿年前之间的地质年代。该时期出现了最早的鸟类，一大片陆地断裂分割成了几个大陆。）</label>
+<input class="target" name="Jurassic" placeholder="J" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ju̇-ˈra-sik</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/j/jurass01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">白垩纪的;来自白垩的（白垩纪为距今约1.44亿年至0.65亿年前的地质时期，有花植物首次出现）</label>
+<input class="target" name="Cretaceous" placeholder="C" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">kri-ˈtā-shəs</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/c/cretac01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">古第三纪的（迄今6600万至2300万年前）</label>
+<input class="target" name="Paleogene" placeholder="P" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈpā-lē-ə-ˌjēn</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/p/paleog02.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">新第三纪的（迄今2200至250万年前间，许多现代哺乳动物和早先形态的人类在这一时期出现）</label>
+<input class="target" name="Neogene" placeholder="N" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈnē-ə-ˌjēn</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/n/neogen01.mp3"></audio>
+</div>
+</div>
+<div class="main-container page-item">
+<label for="username">第四纪的（迄今约250万前至今的地质时间段，这期间现代人出现）</label>
+<input class="target" name="Quaternary" placeholder="Q" type="text"/>
+<div class="audio-card f">
+<button class="custom-play-btn" type="button">
+<span>🔊</span>
+<span class="pr fullwidth">ˈkwä-tər-ˌner-ē</span>
+</button>
+<audio src="https://media.merriam-webster.com/audio/prons/en/us/mp3/q/quater03.mp3"></audio>
+</div>
+</div>
+</body>
